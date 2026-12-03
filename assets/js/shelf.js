@@ -1,17 +1,20 @@
-/* shelf.js: the 3D bookshelf (owner: shelf agent).
-   - Hover (fine pointer) or keyboard focus pulls a book off the ledge; it turns to face you and
-     follows the cursor. Neighbors lean back. All of it runs on small springs, so it's interruptible.
+/* shelf.js: the enchanted 3D bookshelf (owner: shelf agent).
+   - Hover (fine pointer) or keyboard focus pulls a book off the shelf; it turns to face you and
+     follows the cursor, its ribbon bookmark unfurls with the status, and the other books drift
+     out of focus. Everything runs on small springs, so it's interruptible.
    - Scroll arrival: the camera tilts down onto the shelf and the books stand up one by one,
      scrubbed by scroll position.
    - Phones: a swipe shelf; the centered book turns to face you. Tapping a side book centers it.
    - Dialog: renders a 3D copy of the book (turns in, floats, opens its cover a little on hover).
-   One rAF loop, transforms only, reads before writes. It sleeps when nothing moves. */
+   - Lite (html.perf-lite): no cursor follow or foil/sheen updates; CSS drops blur, candles, float.
+   One rAF loop, transforms only, reads before writes. It sleeps when nothing moves.
+   (The gentle levitation, candles and motes are pure CSS animations on the compositor.) */
 (() => {
   'use strict';
   const JA = window.JA;
   if (!JA) return;
   const shelf = JA.$('[data-shelf]');
-  if (!shelf || !JA.$('.book-3d', shelf)) return;
+  if (!shelf || !JA.$('.scene-book', shelf)) return;
 
   const clamp = JA.clamp;
   const mix = (a, b, t) => a + (b - a) * t;
@@ -40,8 +43,10 @@
   const books = JA.$$('.book', shelf).map((li, i) => ({
     li, i,
     id: li.dataset.bookId,
-    scene: JA.$('.book-scene', li),
-    stage: JA.$('.book-stage', li),
+    scene: JA.$('.scene-book', li),
+    stage: JA.$('.scene-book .book-stage', li),
+    lstage: JA.$('.scene-ledge .book-stage', li),
+    ledge: JA.$('.ledge', li),
     book: JA.$('.book-3d', li),
     cover: JA.$('.book-3d > .cover', li),
     shadow: JA.$('.book-shadow', li),
@@ -52,8 +57,8 @@
     n: spring(150, 21),        // neighbor lean
     cx: spring(230, 27),       // cursor x / y, -1..1
     cy: spring(230, 27),
-    side: 0, row: 0, col: i,
-    W: 180, H: 270,
+    side: 0, row: 0, col: i, bias: 0,
+    W: 200, H: 300,
     e: 1, tilt: TILT_REST, d: 0, center: 0, width: 1,
     px: null, py: null,
     out: {}                    // last written values
@@ -62,6 +67,7 @@
 
   let carousel = carouselMQ.matches;
   let reduced = JA.reduceMotion();
+  let lite = JA.perf === 'lite';
   let hovered = null;
   let focused = null;
   let centered = null;
@@ -87,13 +93,16 @@
       let row = tops.indexOf(top);
       if (row < 0) { tops.push(top); row = tops.length - 1; }
       b.row = carousel ? b.i : row;
-      /* one camera per row: every scene looks from the shelf's center. Books off to the side
-         turn a little toward the camera so each one still shows its spine. */
       if (carousel) {
-        b.scene.style.removeProperty('--px');
+        b.li.style.removeProperty('--px');
+        b.li.style.removeProperty('--seg-x');
         b.bias = 0;
       } else {
-        b.scene.style.setProperty('--px', `${(mid - b.li.offsetLeft).toFixed(1)}px`);
+        /* one camera per row: every scene looks from the shelf's center. Books off to the side
+           turn a little toward the camera so each one still shows its spine. */
+        b.li.style.setProperty('--px', `${(mid - b.li.offsetLeft).toFixed(1)}px`);
+        /* the filigree tiles from the shelf's left edge, so the plank reads as one piece */
+        b.li.style.setProperty('--seg-x', `${(-(b.li.offsetLeft + (b.ledge ? b.ledge.offsetLeft : 0))).toFixed(1)}px`);
         b.bias = -0.6 * Math.atan((b.center - mid) / (b.W * 6.5)) * 180 / Math.PI;
       }
     });
@@ -105,27 +114,34 @@
   /* ---------- who is pulled out ---------- */
   function updateTargets() {
     const act = hovered || focused;
+    const follow = act === hovered && !reduced && !lite;
     books.forEach((b) => {
       const on = b === act;
       b.a.t = on ? 1 : 0;
       b.n.t = act && !on && !carousel && b.row === act.row ? 1 : 0;
       if (act && !on) b.side = Math.sign(b.i - act.i);
-      if (!on || act !== hovered || reduced) { b.cx.t = 0; b.cy.t = 0; }
+      if (!on || !follow) { b.cx.t = 0; b.cy.t = 0; }
       b.li.classList.toggle('is-active', on);
       if (on) b.li.classList.add('is-raised');
-      setSheen(b, !on || reduced ? null : act === hovered ? sheenFor(b.cx.t) : '-20%');
+      if (on) setLight(b, follow ? b.cx.t : null, true);
+      else if (b !== centered || !carousel) setLight(b, null, false);
       if (reduced) springsOf(b).forEach(snap);
     });
+    shelf.classList.toggle('has-focus', !!act && !carousel);
     kick();
   }
 
-  /* foil sheen: follows the cursor while the book is out, slides away after */
-  const sheenFor = (cx) => `${Math.round(50 - cx * 70)}%`;
-  function setSheen(b, value) {
-    const v = value || '130%';
-    if (b.out.sheen === v || !b.cover) return;
-    b.out.sheen = v;
-    b.cover.style.setProperty('--sheen', v);
+  /* foil + sheen: follow the cursor while a book is out; a single sweep for focus / centering */
+  function setLight(b, cx, on) {
+    if (!b.cover) return;
+    let sheen = '130%';
+    let foil = '0';
+    if (on && !reduced && !lite) {
+      if (cx == null) { sheen = '-20%'; foil = '1'; }
+      else { sheen = `${Math.round(50 - cx * 70)}%`; foil = (0.5 + cx * 0.5).toFixed(2); }
+    }
+    if (b.out.sheen !== sheen) { b.out.sheen = sheen; b.cover.style.setProperty('--sheen', sheen); }
+    if (b.out.foil !== foil) { b.out.foil = foil; b.cover.style.setProperty('--foil', foil); }
   }
 
   /* ---------- the loop ---------- */
@@ -147,11 +163,11 @@
       });
     }
     const act = hovered;
-    if (act && act.px != null && !reduced) {
+    if (act && act.px != null && !reduced && !lite) {
       const r = act.scene.getBoundingClientRect();
       act.cx.t = clamp((act.px - (r.left + r.width / 2)) / (r.width / 2), -1, 1);
       act.cy.t = clamp((act.py - (r.top + r.height * 0.5)) / (r.height * 0.5), -1, 1);
-      setSheen(act, sheenFor(act.cx.t));
+      setLight(act, act.cx.t, true);
     }
     if (carousel && carouselDirty) {
       const sl = shelf.scrollLeft;
@@ -182,15 +198,17 @@
       let best = books[0];
       books.forEach((b) => { if (Math.abs(b.d) < Math.abs(best.d)) best = b; });
       if (best !== centered) {
-        if (centered) { centered.li.classList.remove('is-center'); if (centered !== hovered) setSheen(centered, null); }
+        const prev = centered;
         centered = best;
+        if (prev) { prev.li.classList.remove('is-center'); if (prev !== hovered && prev !== focused) setLight(prev, null, false); }
         centered.li.classList.add('is-center');
-        if (!reduced) setSheen(centered, '-20%');
+        setLight(centered, null, true);
         dots.forEach((dot, i) => dot.classList.toggle('is-on', i === centered.i));
       }
       carouselDirty = false;
     } else if (!carousel && centered) {
       centered.li.classList.remove('is-center');
+      if (centered !== hovered && centered !== focused) setLight(centered, null, false);
       centered = null;
     }
 
@@ -198,7 +216,7 @@
     books.forEach((b) => {
       const W = b.W;
       const a = b.a.x, n = b.n.x, u = 1 - b.e;
-      let rest = REST_RY + (b.bias || 0);
+      let rest = REST_RY + b.bias;
       let tz = 0;
       if (carousel) {
         const d = reduced ? 0 : clamp(b.d, -1.6, 1.6);
@@ -217,7 +235,11 @@
       if (tf !== b.out.tf) { b.book.style.transform = tf; b.out.tf = tf; }
 
       const st = `rotateX(${(-b.tilt).toFixed(3)}deg)`;
-      if (st !== b.out.st) { b.stage.style.transform = st; b.out.st = st; }
+      if (st !== b.out.st) {
+        b.stage.style.transform = st;
+        if (b.lstage) b.lstage.style.transform = st;
+        b.out.st = st;
+      }
 
       /* contact shadow: turns with the book, spreads and fades as it lifts */
       const sh = `translate3d(${tx.toFixed(2)}px,-1px,${(Math.min(tz, 0.1 * W) * 0.35).toFixed(2)}px) rotateY(${(ry + u * 24).toFixed(3)}deg) translateZ(${(-0.05 * W).toFixed(2)}px) rotateX(90deg) scale(${(1 + a * 0.35).toFixed(3)})`;
@@ -249,7 +271,7 @@
     b.li.addEventListener('pointermove', (e) => {
       if (hovered !== b) return;
       b.px = e.clientX; b.py = e.clientY;
-      kick();
+      if (!lite) kick();
     });
     b.li.addEventListener('pointerleave', () => {
       if (hovered !== b) return;
@@ -297,14 +319,19 @@
   carouselMQ.addEventListener('change', measure);
   if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); kick(); }).observe(shelf);
   addEventListener('resize', () => { scrollDirty = true; kick(); });
-  addEventListener('ja:design', () => {
+  const restyle = () => {
     const r = JA.reduceMotion();
-    if (r === reduced) return;
+    const l = JA.perf === 'lite';
+    if (r === reduced && l === lite) return;
     reduced = r;
+    lite = l;
     books.forEach((b) => { b.out = {}; });
+    centered = null;
     scrollDirty = carouselDirty = true;
     updateTargets();
-  });
+  };
+  addEventListener('ja:design', restyle);
+  addEventListener('ja:perf', restyle);
 
   measure();
   kick();
@@ -356,7 +383,7 @@
     d.handled = true;
   });
 
-  /* dialog book follows the cursor a little */
+  /* dialog book follows the cursor a little; the foil follows too */
   const dlgMount = JA.$('[data-dlg-cover]');
   if (dlgMount) {
     let pending = null;
@@ -364,16 +391,22 @@
     const apply = () => {
       dRaf = 0;
       const turn = JA.$('.dlg-turn', dlgMount);
+      const cover = JA.$('.cover', dlgMount);
       if (!turn) return;
-      if (!pending) { turn.style.transform = ''; return; }
+      if (!pending) {
+        turn.style.transform = '';
+        if (cover) cover.style.removeProperty('--foil');
+        return;
+      }
       const r = dlgMount.getBoundingClientRect();
       const nx = clamp((pending.x - (r.left + r.width / 2)) / (r.width / 2), -1, 1);
       const ny = clamp((pending.y - (r.top + r.height / 2)) / (r.height / 2), -1, 1);
       /* turn toward the page edge so you can peek past the opening cover */
       turn.style.transform = `rotateY(${(nx * 12 - 30).toFixed(2)}deg) rotateX(${(-ny * 7).toFixed(2)}deg)`;
+      if (cover) cover.style.setProperty('--foil', (0.5 + nx * 0.5).toFixed(2));
     };
     dlgMount.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch' || !JA.finePointer.matches || JA.reduceMotion()) return;
+      if (e.pointerType === 'touch' || !JA.finePointer.matches || JA.reduceMotion() || JA.perf === 'lite') return;
       pending = { x: e.clientX, y: e.clientY };
       if (!dRaf) dRaf = requestAnimationFrame(apply);
     });

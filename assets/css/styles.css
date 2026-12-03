@@ -204,7 +204,9 @@ em { font-style: italic; }
   -webkit-user-select: none;
 }
 /* trim the text box to cap height so caps sit optically centered; balance trailing letter-space */
-.btn > span { display: block; margin-right: -.2em; text-box: trim-both cap alphabetic; }
+/* Special Elite reports a wrong cap height, so text-box trimming mis-centers it.
+   Measured: at line-height 1 its capitals sit .144em above center, so nudge them down. */
+.btn > span { display: block; margin-right: -.2em; line-height: 1; translate: 0 .144em; }
 .btn::before {
   content: "";
   position: absolute;
@@ -248,7 +250,7 @@ em { font-style: italic; }
   color: var(--ink-2);
   white-space: nowrap;
 }
-.pill > span { display: block; margin-right: -.14em; text-box: trim-both cap alphabetic; }
+.pill > span { display: block; margin-right: -.14em; line-height: 1; translate: 0 .144em; }
 .pill--soon { background: var(--rosewood); border-color: var(--rosewood); color: var(--paper); }
 
 /* ---------- 5. Announcement + header ---------- */
@@ -1038,6 +1040,65 @@ em { font-style: italic; }
   .dlg-actions { flex-direction: column; }
   .dlg-actions .btn { width: 100%; }
 }
+
+/* ---------- 15b. Subscribe popup + the shared textured veil behind popups ---------- */
+.book-dialog::backdrop,
+.sub-dialog::backdrop {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 250, 247, .9) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 12%, rgba(255, 236, 242, .85) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 64% 78%, rgba(255, 250, 247, .8) 0 1px, transparent 2px),
+    radial-gradient(circle at 30% 70%, rgba(236, 222, 248, .85) 0 1.1px, transparent 2.1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .97 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(80% 60% at 50% 40%, rgba(203, 188, 216, .28), transparent 70%),
+    rgba(58, 40, 52, .26);
+  background-size: 340px 340px, 420px 420px, 380px 380px, 460px 460px, 220px 220px, 100% 100%, 100% 100%;
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
+  opacity: 0;
+  transition: opacity .5s var(--ease-out);
+  animation: veil-drift 60s linear infinite;
+}
+@keyframes veil-drift {
+  to { background-position: 340px -340px, -420px -420px, 380px -380px, -460px -460px, 220px 220px, 0 0, 0 0; }
+}
+.book-dialog.is-open::backdrop,
+.sub-dialog.is-open::backdrop { opacity: 1; }
+.reduce-motion .book-dialog::backdrop,
+.reduce-motion .sub-dialog::backdrop { animation: none; }
+.perf-lite .book-dialog::backdrop,
+.perf-lite .sub-dialog::backdrop { animation: none; -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(58, 40, 52, .4); }
+
+.sub-dialog {
+  width: min(600px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  padding: 40px 0 0; /* room for the seal */
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+.sub-card {
+  position: relative;
+  margin: 0;
+  max-width: none;
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(56px, 8vw, 72px) clamp(22px, 6vw, 60px) clamp(30px, 5vw, 44px);
+  opacity: 0;
+  transform: translateY(36px) rotate(-1.2deg) scale(.97);
+  transition: opacity .45s var(--ease-out), transform .75s var(--ease-out);
+}
+.sub-dialog.is-open .sub-card { opacity: 1; transform: none; }
+/* the seal sits on the card's top edge; it lives outside the scrolling card */
+.sub-dialog > .letter-seal { position: absolute; top: 40px; left: 50%; z-index: 3; }
+.sub-dialog.is-open .letter-seal { animation: stamp .9s var(--ease-out) .2s both; }
+.sub-card .section-title { font-size: calc(clamp(2.4rem, 7vw, 3.4rem) * var(--display-scale)); }
+.sub-card .subscribe { margin-top: 1.8rem; }
+.sub-card .dlg-close { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.reduce-motion .sub-card { transition: opacity .3s ease; transform: none; }
 
 /* ---------- 17. Reduced motion (feature files add their own) ---------- */
 .reduce-motion .ribbon-track,

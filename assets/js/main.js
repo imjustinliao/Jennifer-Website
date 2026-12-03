@@ -109,11 +109,18 @@
   };
 
   /* Smooth-scroll to an in-page target (uses Lenis when camera.js set it up) */
+  /* Calm, eased glide: longer jumps take a little longer (1.1s to 2.4s) instead of racing. */
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
   JA.scrollTo = (target) => {
     const el = typeof target === 'string' ? $(target) : target;
     if (!el) return;
-    if (JA.lenis) JA.lenis.scrollTo(el, { offset: -8 });
-    else el.scrollIntoView({ behavior: JA.reduceMotion() ? 'auto' : 'smooth' });
+    if (JA.lenis) {
+      const dist = Math.abs(el.getBoundingClientRect().top);
+      const duration = JA.clamp(0.9 + dist / 3200, 1.1, 2.4);
+      JA.lenis.scrollTo(el, { offset: -8, duration, easing: easeInOut });
+    } else {
+      el.scrollIntoView({ behavior: JA.reduceMotion() ? 'auto' : 'smooth' });
+    }
   };
 
   /* ---------- Header state ---------- */
@@ -162,7 +169,7 @@
   /* In-page links go through JA.scrollTo so Lenis and the camera stay in sync */
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
-    if (!a || a.closest('[data-menu]') || e.defaultPrevented) return;
+    if (!a || a.closest('[data-menu]') || a.hasAttribute('data-subscribe-open') || e.defaultPrevented) return;
     const href = a.getAttribute('href');
     if (href.length < 2 || !$(href)) return;
     e.preventDefault();
@@ -216,7 +223,7 @@
         link.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          JA.closeBook(() => JA.scrollTo(a.href));
+          JA.closeBook(() => (a.href === '#letters' ? JA.openSubscribe() : JA.scrollTo(a.href)));
         });
       }
       return link;
@@ -254,8 +261,7 @@
   /* ---------- Newsletter ----------
      Mock: validates, then hands off to beehiiv's sign-up page to confirm.
      Going live: swap in beehiiv's official embed form (see README). */
-  const form = $('[data-subscribe]');
-  if (form) {
+  $$('[data-subscribe]').forEach((form) => {
     const input = $('input[type="email"]', form);
     const note = $('[data-form-note]', form);
     const defaultNote = note.textContent;
@@ -283,7 +289,41 @@
       dispatchEvent(new CustomEvent('ja:subscribed', { detail: { button: $('button', form) } }));
       window.open(JA.NEWSLETTER_URL, '_blank', 'noopener');
     });
+  });
+
+  /* ---------- Subscribe popup (the letter, centered over a textured veil) ---------- */
+  const subDialog = $('[data-sub-dialog]');
+  let subTimer;
+  JA.openSubscribe = function openSubscribe() {
+    if (!subDialog) return JA.scrollTo('#letters');
+    clearTimeout(subTimer);
+    if (!subDialog.open) {
+      subDialog.showModal();
+      JA.lockScroll(true);
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      subDialog.classList.add('is-open');
+      if (JA.finePointer.matches) $('input[type="email"]', subDialog)?.focus({ preventScroll: true });
+    }));
+  };
+  JA.closeSubscribe = function closeSubscribe() {
+    if (!subDialog || !subDialog.open) return;
+    subDialog.classList.remove('is-open');
+    const finish = () => { subDialog.close(); JA.lockScroll(false); };
+    if (JA.reduceMotion()) finish();
+    else subTimer = setTimeout(finish, 420);
+  };
+  if (subDialog) {
+    $('[data-sub-close]', subDialog).addEventListener('click', () => JA.closeSubscribe());
+    subDialog.addEventListener('cancel', (e) => { e.preventDefault(); JA.closeSubscribe(); });
+    subDialog.addEventListener('click', (e) => { if (e.target === subDialog) JA.closeSubscribe(); });
   }
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-subscribe-open]');
+    if (!trigger) return;
+    e.preventDefault();
+    JA.openSubscribe();
+  });
 
   /* footer year */
   $$('[data-year]').forEach((n) => { n.textContent = new Date().getFullYear(); });

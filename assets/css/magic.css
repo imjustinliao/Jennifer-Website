@@ -433,6 +433,9 @@ html:not(.perf-lite):not(.reduce-motion) .hero-title .ink-write {
   background-clip: text;
 }
 html:not(.perf-lite):not(.reduce-motion) .foil :is(.w, .wob-g) {
+  /* room for Caveat's swashes: clipped-text backgrounds only paint inside the box */
+  padding: .14em .22em .24em;
+  margin: -.14em -.22em -.24em;
   background-image: var(--foil-band), linear-gradient(currentColor, currentColor);
   background-size: var(--fw, 0px) 100%, 100% 100%;
   background-position: calc(var(--sheen) * var(--fw, 0px) - var(--fx, 0px) - var(--fw, 0px) / 2) 0, 0 0;
@@ -463,16 +466,16 @@ html:not(.perf-lite):not(.reduce-motion) .hero-title .ink-write {
   z-index: -1;
   pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='f' x='-.2' y='-.2' width='1.4' height='1.4'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.024' numOctaves='3' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='24' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23EDBFC3' stop-opacity='.09'/%3E%3Cstop offset='.68' stop-color='%23E4ABB4' stop-opacity='.13'/%3E%3Cstop offset='.92' stop-color='%23CC8A99' stop-opacity='.24'/%3E%3Cstop offset='1' stop-color='%23CC8A99' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg filter='url(%23f)'%3E%3Ccircle cx='92' cy='96' r='70' fill='url(%23g)'/%3E%3Ccircle cx='136' cy='64' r='32' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") no-repeat left -84px top -70px / 380px 380px,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='f' x='-.2' y='-.2' width='1.4' height='1.4'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.024' numOctaves='3' seed='19'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='24' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23D7C6E4' stop-opacity='.09'/%3E%3Cstop offset='.68' stop-color='%23C6B1DA' stop-opacity='.13'/%3E%3Cstop offset='.92' stop-color='%23A58DBD' stop-opacity='.24'/%3E%3Cstop offset='1' stop-color='%23A58DBD' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg filter='url(%23f)'%3E%3Ccircle cx='104' cy='104' r='74' fill='url(%23g)'/%3E%3Ccircle cx='62' cy='140' r='30' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") no-repeat right -96px bottom -84px / 420px 420px;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='f' x='-.2' y='-.2' width='1.4' height='1.4'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.024' numOctaves='3' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='24' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23EDBFC3' stop-opacity='.09'/%3E%3Cstop offset='.68' stop-color='%23E4ABB4' stop-opacity='.13'/%3E%3Cstop offset='.92' stop-color='%23CC8A99' stop-opacity='.24'/%3E%3Cstop offset='1' stop-color='%23CC8A99' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg filter='url(%23f)'%3E%3Ccircle cx='92' cy='96' r='70' fill='url(%23g)'/%3E%3Ccircle cx='136' cy='64' r='32' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") no-repeat left -150px top -130px / 340px 340px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='f' x='-.2' y='-.2' width='1.4' height='1.4'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.024' numOctaves='3' seed='19'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='24' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23D7C6E4' stop-opacity='.09'/%3E%3Cstop offset='.68' stop-color='%23C6B1DA' stop-opacity='.13'/%3E%3Cstop offset='.92' stop-color='%23A58DBD' stop-opacity='.24'/%3E%3Cstop offset='1' stop-color='%23A58DBD' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg filter='url(%23f)'%3E%3Ccircle cx='104' cy='104' r='74' fill='url(%23g)'/%3E%3Ccircle cx='62' cy='140' r='30' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") no-repeat right -160px bottom -150px / 360px 360px;
 }
 @media (max-width: 599px) {
   .letter::after,
-  .dlg::after { background-size: 270px 270px, 300px 300px; background-position: left -70px top -56px, right -80px bottom -70px; }
+  .dlg::after { background-size: 220px 220px, 240px 240px; background-position: left -110px top -100px, right -120px bottom -110px; }
 }
 .letter::after,
-.dlg::after { opacity: .85; }
-@keyframes wash-breathe { from { opacity: .6; } to { opacity: .88; } }
+.dlg::after { opacity: .45; }
+@keyframes wash-breathe { from { opacity: .3; } to { opacity: .5; } }
 html:not(.perf-lite):not(.reduce-motion) .letter::after,
 html:not(.perf-lite):not(.reduce-motion) .dlg::after { animation: wash-breathe 9s ease-in-out infinite alternate; }
 
