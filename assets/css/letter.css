@@ -1,14 +1,162 @@
 /* letter.css: owned by the letter agent.
-   The newsletter card arrives folded like real mail (an airmail envelope with a wax seal on the fold),
-   then unfolds in 3D when it scrolls into view. Everything here only applies once letter.js adds .lf,
-   so without JS the card is simply open. */
+   The newsletter letter: aged parchment resting on an antique rosewood writing board
+   (gilt inlay, brass corners). In the section it arrives folded like old mail and unfolds
+   with the reader's scroll (letter.js). The Subscribe popup shares the same paper and board.
 
-.letters .letter.lf { isolation: isolate; }
+   Layers on the section letter (it is its own stacking context):
+     ::before  the rosewood board, peeking out around the paper     (z -2)
+     ::after   the parchment, with a deckled edge mask from letter.js (z -1)
+     content, then the flaps (z 3/4), then the wax seal (z 6).
+   Everything here is static paint: gradients and data-URI SVG textures, no per-frame repaint. */
 
-/* ---------- Folded: paper flaps over the top and bottom halves ---------- */
-.letter.lf-folded,
-.letter.lf-opening { perspective: var(--lf-persp, 1800px); }
+/* ---------- Shared paper + wood ---------- */
+.letter,
+.sub-dialog {
+  /* darker body inks on the parchment keep text at 7:1+ (ink-2) and AA+ (ink-3) */
+  --ink-2: #52404A;
+  --ink-3: #6B5760;
 
+  --lf-fibers: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .44 0 0 0 0 .4 0 0 0 .62 -.29'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='h' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .9' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .4 0 0 0 0 .38 0 0 0 .7 -.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23h)'/%3E%3C/svg%3E");
+  --lf-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .32 0 0 0 0 .3 0 0 0 .5 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  --lf-parchment:
+    /* foxing: little age spots, rose-brown */
+    radial-gradient(24px 20px at 9% 14%, rgba(168, 104, 86, .11), rgba(168, 104, 86, 0)),
+    radial-gradient(13px 11px at 88% 9%, rgba(168, 104, 86, .13), rgba(168, 104, 86, 0)),
+    radial-gradient(42px 32px at 93% 63%, rgba(168, 104, 86, .07), rgba(168, 104, 86, 0)),
+    radial-gradient(9px 9px at 15% 78%, rgba(160, 96, 80, .15), rgba(160, 96, 80, 0)),
+    radial-gradient(34px 26px at 73% 89%, rgba(168, 104, 86, .08), rgba(168, 104, 86, 0)),
+    radial-gradient(7px 6px at 64% 20%, rgba(160, 96, 80, .12), rgba(160, 96, 80, 0)),
+    radial-gradient(18px 16px at 5% 47%, rgba(168, 104, 86, .08), rgba(168, 104, 86, 0)),
+    radial-gradient(2px 2px at 47% 94%, rgba(120, 70, 60, .3), rgba(120, 70, 60, 0)),
+    radial-gradient(1.6px 1.6px at 31% 35%, rgba(120, 70, 60, .26), rgba(120, 70, 60, 0)),
+    /* aged edge: a soft burn that deepens toward the deckle */
+    linear-gradient(90deg, rgba(150, 92, 80, .2), rgba(150, 92, 80, 0) 22px, rgba(150, 92, 80, 0) calc(100% - 22px), rgba(150, 92, 80, .2)),
+    linear-gradient(180deg, rgba(150, 92, 80, .18), rgba(150, 92, 80, 0) 22px, rgba(150, 92, 80, 0) calc(100% - 26px), rgba(150, 92, 80, .22)),
+    radial-gradient(130% 115% at 50% 42%, rgba(176, 116, 100, 0) 56%, rgba(176, 116, 100, .1) 84%, rgba(150, 92, 80, .2) 100%),
+    /* laid paper: faint chain lines */
+    repeating-linear-gradient(90deg, rgba(150, 100, 90, .035) 0 1px, rgba(150, 100, 90, 0) 1px 68px),
+    /* fibers and grain */
+    var(--lf-fibers),
+    var(--lf-grain) 0 0 / 180px 180px,
+    /* a whisper of her blush and lilac, so it stays soft and girly */
+    radial-gradient(70% 50% at 12% 6%, rgba(244, 202, 208, .34), rgba(244, 202, 208, 0) 70%),
+    radial-gradient(70% 50% at 92% 98%, rgba(218, 198, 232, .28), rgba(218, 198, 232, 0) 70%),
+    linear-gradient(180deg, #FBF2EB 0%, #F8ECE3 55%, #F4E5DB 100%);
+
+  --lf-woodgrain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0024 .05' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='0 .9 .15 1 .1 .85 .25 1 .05 .9 0'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix values='0 0 0 0 .19 0 0 0 0 .06 0 0 0 0 .08 .5 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  --lf-woodpores: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01 .75' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .04 0 0 0 0 .06 0 0 0 1.2 -.58'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  --lf-brass: #EBD39E 0, #CBA460 calc(var(--cap) * .18), #9A7238 calc(var(--cap) * .36), #7E5A2B;
+
+  --lf-board:
+    /* aged brass corner caps, each with a tiny screw */
+    radial-gradient(circle at calc(var(--bp) * .24) calc(var(--bp) * .24), #F6E7BE 0 .8px, #7E5A2B 1.8px, rgba(126, 90, 43, 0) 2.6px) 0 0 / var(--cap) var(--cap) no-repeat,
+    radial-gradient(circle at calc(var(--cap) - var(--bp) * .24) calc(var(--bp) * .24), #F6E7BE 0 .8px, #7E5A2B 1.8px, rgba(126, 90, 43, 0) 2.6px) 100% 0 / var(--cap) var(--cap) no-repeat,
+    radial-gradient(circle at calc(var(--cap) - var(--bp) * .24) calc(var(--cap) - var(--bp) * .24), #F6E7BE 0 .8px, #7E5A2B 1.8px, rgba(126, 90, 43, 0) 2.6px) 100% 100% / var(--cap) var(--cap) no-repeat,
+    radial-gradient(circle at calc(var(--bp) * .24) calc(var(--cap) - var(--bp) * .24), #F6E7BE 0 .8px, #7E5A2B 1.8px, rgba(126, 90, 43, 0) 2.6px) 0 100% / var(--cap) var(--cap) no-repeat,
+    linear-gradient(135deg, var(--lf-brass) calc(var(--cap) * .48), rgba(0, 0, 0, 0) calc(var(--cap) * .48 + .6px)) 0 0 / var(--cap) var(--cap) no-repeat,
+    linear-gradient(225deg, var(--lf-brass) calc(var(--cap) * .48), rgba(0, 0, 0, 0) calc(var(--cap) * .48 + .6px)) 100% 0 / var(--cap) var(--cap) no-repeat,
+    linear-gradient(315deg, var(--lf-brass) calc(var(--cap) * .48), rgba(0, 0, 0, 0) calc(var(--cap) * .48 + .6px)) 100% 100% / var(--cap) var(--cap) no-repeat,
+    linear-gradient(45deg, var(--lf-brass) calc(var(--cap) * .48), rgba(0, 0, 0, 0) calc(var(--cap) * .48 + .6px)) 0 100% / var(--cap) var(--cap) no-repeat,
+    /* lacquer sheen */
+    linear-gradient(168deg, rgba(255, 228, 226, .16), rgba(255, 228, 226, 0) 32%, rgba(255, 228, 226, 0) 70%, rgba(30, 8, 14, .16)),
+    /* grain and pores */
+    var(--lf-woodgrain) 0 0 / 640px 320px,
+    var(--lf-woodpores) 0 0 / 300px 300px,
+    /* rose-brown rosewood */
+    linear-gradient(97deg, #6A3940 0%, #7C484D 22%, #70404A 41%, #86534F 63%, #6E3C44 82%, #7A4549 100%);
+}
+
+/* ---------- Section letter: paper on the board ---------- */
+.letters .letter {
+  --bp: clamp(12px, 2.6vw, 24px);
+  --cap: calc(var(--bp) * 1.3);
+  background: none;
+  box-shadow: none;
+}
+/* the board (replaces the airmail edge from styles.css) */
+.letters .letter::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--bp) * -1);
+  z-index: -2;
+  border: 0;
+  border-image: none;
+  border-radius: 7px;
+  outline: 1px solid rgba(222, 188, 124, .78);       /* thin gilt inlay */
+  outline-offset: calc(var(--bp) * -.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 214, .22),
+    inset 0 -2px 0 rgba(30, 8, 14, .38),
+    inset 0 0 0 1px rgba(40, 10, 18, .4),
+    0 2px 4px rgba(50, 20, 26, .22),
+    0 44px 80px -36px rgba(64, 24, 34, .62);
+  pointer-events: none;
+}
+/* the parchment (replaces the watercolor wash on this card) */
+html:not(.lf-none) .letters .container .letter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 1;
+  animation: none;
+  border-radius: 2px;
+  background: var(--lf-parchment);
+  -webkit-mask: var(--lf-deckle, none) 0 0 / 100% 100% no-repeat;
+  mask: var(--lf-deckle, none) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+/* contact shadow under the paper, painted on the board itself (static) */
+.letters .letter::before {
+  background:
+    linear-gradient(rgba(40, 12, 20, .34), rgba(40, 12, 20, .34)) calc(var(--bp) + 1px) calc(var(--bp) + 3px) / calc(100% - var(--bp) * 2 - 2px) calc(100% - var(--bp) * 2 - 1px) no-repeat,
+    var(--lf-board);
+}
+
+/* ---------- Popup: same paper, same board ---------- */
+.sub-dialog {
+  --bp: clamp(10px, 2.4vw, 18px);
+  --cap: calc(var(--bp) * 1.3);
+}
+.sub-dialog::before { /* the board, around the card (the card scrolls, so the board lives on the dialog) */
+  content: "";
+  position: absolute;
+  top: calc(40px - var(--bp));
+  left: calc(var(--bp) * -1);
+  right: calc(var(--bp) * -1);
+  bottom: calc(var(--bp) * -1);
+  z-index: -1;
+  border-radius: 7px;
+  background:
+    linear-gradient(rgba(40, 12, 20, .34), rgba(40, 12, 20, .34)) calc(var(--bp) + 1px) calc(var(--bp) + 3px) / calc(100% - var(--bp) * 2 - 2px) calc(100% - var(--bp) * 2 - 1px) no-repeat,
+    var(--lf-board);
+  outline: 1px solid rgba(222, 188, 124, .78);
+  outline-offset: calc(var(--bp) * -.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 214, .22),
+    inset 0 -2px 0 rgba(30, 8, 14, .38),
+    inset 0 0 0 1px rgba(40, 10, 18, .4),
+    0 2px 4px rgba(50, 20, 26, .22),
+    0 40px 80px -30px rgba(40, 14, 24, .7);
+  opacity: 0;
+  transform: scale(.985);
+  transition: opacity .4s var(--ease-out), transform .7s var(--ease-out);
+  pointer-events: none;
+}
+.sub-dialog.is-open::before { opacity: 1; transform: none; }
+html:not(.lf-none) .sub-dialog .sub-card.letter {
+  background: var(--lf-parchment);
+  box-shadow: none;
+  -webkit-mask: var(--lf-deckle, none) 0 0 / 100% 100% no-repeat;
+  mask: var(--lf-deckle, none) 0 0 / 100% 100% no-repeat;
+}
+html:not(.lf-none) .sub-dialog .sub-card.letter::before,
+html:not(.lf-none) .sub-dialog .sub-card.letter::after { content: none; }
+.reduce-motion .sub-dialog::before { transition: opacity .3s ease; transform: none; }
+
+/* ---------- Folded envelope: aged paper flaps ---------- */
+.letter.lf-folded { perspective: var(--lf-persp, 1800px); }
 .lf-flap {
   position: absolute;
   left: 0;
@@ -17,11 +165,10 @@
   z-index: 3;
   transform-style: preserve-3d;
   will-change: transform;
+  cursor: pointer;
 }
 .lf-flap--top { top: 0; transform-origin: 50% 0; z-index: 4; }
 .lf-flap--bottom { bottom: 0; transform-origin: 50% 100%; }
-.lf-folded .lf-flap { cursor: pointer; transition: transform .7s var(--ease-out); }
-.lf-opening .lf-flap { pointer-events: none; }
 
 .lf-face {
   position: absolute;
@@ -29,60 +176,78 @@
   overflow: hidden;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  -webkit-mask: var(--lf-deckle, none) 0 0 / 100% 200% no-repeat;
+  mask: var(--lf-deckle, none) 0 0 / 100% 200% no-repeat;
 }
-.lf-face::after { /* light falloff as the paper turns */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #5A2834;
-  opacity: 0;
-  pointer-events: none;
-}
+.lf-flap--top .lf-face--front,
+.lf-flap--bottom .lf-face--back { -webkit-mask-position: 0 0; mask-position: 0 0; }
+.lf-flap--bottom .lf-face--front,
+.lf-flap--top .lf-face--back { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
 .lf-face--front {
-  border: 6px solid transparent;
-  border-image: repeating-linear-gradient(-45deg, rgba(180, 96, 108, .55) 0 12px, transparent 12px 20px, rgba(168, 148, 182, .55) 20px 32px, transparent 32px 40px) 6;
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .55), transparent 62%),
-    repeating-linear-gradient(112deg, rgba(150, 100, 112, .022) 0 1px, transparent 1px 4px),
-    #FCF2EC;
+    radial-gradient(30px 24px at 14% 22%, rgba(160, 98, 82, .12), rgba(160, 98, 82, 0)),
+    radial-gradient(16px 13px at 82% 70%, rgba(160, 98, 82, .14), rgba(160, 98, 82, 0)),
+    radial-gradient(44px 30px at 60% 12%, rgba(160, 98, 82, .06), rgba(160, 98, 82, 0)),
+    radial-gradient(8px 7px at 33% 84%, rgba(150, 90, 76, .16), rgba(150, 90, 76, 0)),
+    linear-gradient(90deg, rgba(150, 92, 80, .22), rgba(150, 92, 80, 0) 26px, rgba(150, 92, 80, 0) calc(100% - 26px), rgba(150, 92, 80, .22)),
+    var(--lf-fibers),
+    var(--lf-grain) 0 0 / 180px 180px,
+    radial-gradient(120% 90% at 50% 50%, rgba(176, 116, 100, 0) 55%, rgba(160, 100, 86, .14) 100%),
+    linear-gradient(180deg, #F7EBE2, #F2E3D9);
 }
-.lf-flap--top .lf-face--front { border-bottom-width: 0; box-shadow: inset 0 -1px 0 rgba(120, 60, 80, .12); }
-.lf-flap--bottom .lf-face--front {
-  border-top-width: 0;
+.lf-flap--top .lf-face--front {
   background:
-    linear-gradient(180deg, rgba(110, 50, 64, .11), rgba(110, 50, 64, 0) 22px),
-    repeating-linear-gradient(112deg, rgba(150, 100, 112, .022) 0 1px, transparent 1px 4px),
-    #FBEFE9;
+    linear-gradient(180deg, rgba(150, 92, 80, .2), rgba(150, 92, 80, 0) 24px),
+    linear-gradient(0deg, rgba(110, 60, 56, .1), rgba(110, 60, 56, 0) 14px),
+    radial-gradient(30px 24px at 14% 22%, rgba(160, 98, 82, .12), rgba(160, 98, 82, 0)),
+    radial-gradient(16px 13px at 82% 70%, rgba(160, 98, 82, .14), rgba(160, 98, 82, 0)),
+    radial-gradient(44px 30px at 60% 12%, rgba(160, 98, 82, .06), rgba(160, 98, 82, 0)),
+    linear-gradient(90deg, rgba(150, 92, 80, .22), rgba(150, 92, 80, 0) 26px, rgba(150, 92, 80, 0) calc(100% - 26px), rgba(150, 92, 80, .22)),
+    var(--lf-fibers),
+    var(--lf-grain) 0 0 / 180px 180px,
+    linear-gradient(180deg, #F8EDE4, #F3E5DB);
+}
+.lf-flap--bottom .lf-face--front {
+  background:
+    linear-gradient(180deg, rgba(90, 40, 46, .16), rgba(90, 40, 46, 0) 20px), /* the top flap's shadow on the fold */
+    linear-gradient(0deg, rgba(150, 92, 80, .22), rgba(150, 92, 80, 0) 24px),
+    radial-gradient(18px 15px at 76% 30%, rgba(160, 98, 82, .13), rgba(160, 98, 82, 0)),
+    radial-gradient(36px 28px at 18% 66%, rgba(160, 98, 82, .08), rgba(160, 98, 82, 0)),
+    radial-gradient(6px 6px at 58% 82%, rgba(150, 90, 76, .18), rgba(150, 90, 76, 0)),
+    linear-gradient(90deg, rgba(150, 92, 80, .22), rgba(150, 92, 80, 0) 26px, rgba(150, 92, 80, 0) calc(100% - 26px), rgba(150, 92, 80, .22)),
+    var(--lf-fibers),
+    var(--lf-grain) 0 0 / 180px 180px,
+    linear-gradient(180deg, #F2E3D9, #F5E8DF);
 }
 .lf-face--back {
   transform: rotateX(180deg);
-  background: linear-gradient(180deg, rgba(120, 60, 80, .1), rgba(120, 60, 80, 0) 34%), var(--card);
+  background: linear-gradient(180deg, rgba(150, 92, 80, .12), rgba(150, 92, 80, 0) 34%), var(--lf-parchment);
 }
-.lf-flap--top .lf-face--back { background: linear-gradient(0deg, rgba(120, 60, 80, .1), rgba(120, 60, 80, 0) 34%), var(--card); }
+.lf-flap--top .lf-face--back { background: linear-gradient(0deg, rgba(150, 92, 80, .12), rgba(150, 92, 80, 0) 34%), var(--lf-parchment); }
+.lf-shade { position: absolute; inset: 0; background: #4E2430; opacity: 0; pointer-events: none; }
 
-/* the envelope flap: a soft triangle pointing at the seal */
+/* envelope creases pointing at the seal */
 .lf-vee { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lf-vee path {
-  fill: rgba(255, 255, 255, .42);
-  stroke: rgba(154, 70, 82, .2);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
+.lf-vee path { fill: none; vector-effect: non-scaling-stroke; }
+.lf-vee .lf-vee-fill { fill: rgba(150, 96, 84, .045); }
+.lf-vee .lf-vee-hi { stroke: rgba(255, 250, 242, .8); stroke-width: 1.3; }
+.lf-vee .lf-vee-lo { stroke: rgba(122, 72, 64, .2); stroke-width: 1; }
 
-/* postage stamp with perforated edges, and a postmark */
+/* an old engraved postage stamp and a faded postmark */
 .lf-stamp {
   position: absolute;
   top: clamp(18px, 3vw, 30px);
   right: clamp(18px, 3vw, 30px);
-  width: clamp(46px, 6vw, 58px);
+  width: clamp(48px, 6vw, 60px);
   aspect-ratio: 5 / 6;
   display: grid;
   place-items: center;
-  rotate: 4deg;
+  rotate: 5deg;
+  opacity: .9;
   background:
-    radial-gradient(circle at 70% 26%, rgba(255, 255, 255, .7) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 26% 64%, rgba(255, 255, 255, .6) 0 .8px, transparent 1.4px),
-    linear-gradient(180deg, #C6B6D8 0%, #E3C2D0 58%, #F3D5C8 100%);
+    repeating-linear-gradient(45deg, rgba(142, 82, 87, .09) 0 1px, rgba(142, 82, 87, 0) 1px 3px),
+    radial-gradient(circle at 50% 42%, rgba(142, 82, 87, .14), rgba(142, 82, 87, 0) 62%),
+    linear-gradient(180deg, #F1E3D0, #EAD8C2);
   -webkit-mask:
     radial-gradient(circle 2.4px at 3px 3px, #0000 96%, #000) -3px -3px / 6px 6px,
     linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
@@ -90,34 +255,36 @@
     radial-gradient(circle 2.4px at 3px 3px, #0000 96%, #000) -3px -3px / 6px 6px,
     linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
 }
-.lf-stamp::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(255, 255, 255, .7); }
-.lf-stamp svg { width: 44%; height: 44%; color: #FFF9F5; }
+.lf-stamp::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(142, 82, 87, .7); }
+.lf-stamp::after { content: ""; position: absolute; inset: 7.5px; border: .5px solid rgba(142, 82, 87, .4); }
+.lf-stamp svg { width: 44%; height: 44%; color: #8E5257; opacity: .85; }
 .lf-postmark {
   position: absolute;
-  top: clamp(34px, 5vw, 50px);
-  right: clamp(40px, 6.4vw, 60px);
-  width: clamp(92px, 12vw, 122px);
+  top: clamp(30px, 4.6vw, 48px);
+  right: clamp(40px, 6.2vw, 60px);
+  width: clamp(100px, 13vw, 132px);
   height: auto;
   rotate: -9deg;
-  fill: none;
-  stroke: rgba(92, 73, 80, .34);
-  stroke-width: 1.2;
-  stroke-linecap: round;
+  overflow: visible;
 }
+.lf-postmark circle,
+.lf-postmark path { fill: none; stroke: rgba(122, 66, 68, .42); stroke-width: 1.2; stroke-linecap: round; }
+.lf-postmark text { fill: rgba(122, 66, 68, .5); font-family: var(--font-type); font-size: 8.5px; letter-spacing: .08em; }
 
+/* the address, in faded ink */
 .lf-to,
 .lf-from,
-.lf-via { position: absolute; left: 0; right: 0; margin: 0; text-align: center; }
+.lf-orn { position: absolute; left: 0; right: 0; margin: 0; text-align: center; }
 .lf-to {
   top: 36%;
   font-family: var(--font-hand);
   font-weight: 700;
   font-size: clamp(2.7rem, 6vw, 3.7rem);
   line-height: 1;
-  color: var(--rosewood);
+  color: rgba(112, 44, 56, .8);
   rotate: -3deg;
 }
-.lf-to span { font-size: .5em; font-weight: 600; color: var(--ink-3); }
+.lf-to span { font-size: .5em; font-weight: 600; color: rgba(96, 66, 70, .66); }
 .lf-swash {
   display: block;
   width: clamp(110px, 14vw, 150px);
@@ -125,10 +292,9 @@
   margin: .1em auto 0;
   translate: .7em 0;
   fill: none;
-  stroke: var(--rosewood-2);
+  stroke: rgba(122, 56, 66, .5);
   stroke-width: 1.6;
   stroke-linecap: round;
-  opacity: .7;
 }
 .lf-from {
   top: 26%;
@@ -137,87 +303,32 @@
   font-weight: 600;
   font-size: clamp(1.6rem, 3vw, 2rem);
   line-height: 1.1;
-  color: var(--ink-2);
+  color: rgba(76, 50, 56, .76);
   rotate: -1.5deg;
 }
-.lf-from span { color: var(--ink-3); font-size: .78em; }
-.lf-via { bottom: clamp(26px, 9%, 56px); }
-.lf-via span {
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-  padding: 0 .95rem 0 1.17rem; /* extra left pad balances the trailing letter-space */
-  border: 1px solid rgba(154, 70, 82, .5);
-  font-family: var(--font-type);
-  font-size: .78rem;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: var(--rosewood);
-}
+.lf-from span { color: rgba(96, 66, 70, .62); font-size: .78em; }
+.lf-orn { bottom: clamp(30px, 10%, 62px); }
+.lf-orn svg { display: inline-block; width: clamp(120px, 18vw, 170px); height: auto; overflow: visible; }
+.lf-orn path { fill: none; stroke: rgba(122, 66, 68, .42); stroke-width: 1; stroke-linecap: round; }
+.lf-orn .lf-orn-dot { fill: rgba(122, 66, 68, .42); stroke: none; }
 
-/* the seal sits on the fold while folded */
-.letters .letter.lf .letter-seal { z-index: 6; animation: none; }
-.letter.lf-folded .letter-seal { transform: translateY(var(--lf-fold, 0px)); }
-.lf-crack { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; }
-.lf-crack path {
-  fill: none;
-  stroke: rgba(255, 234, 238, .95);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
+/* ---------- The wax seal ---------- */
+.letters .letter.lf .letter-seal { z-index: 6; animation: none; will-change: transform; }
+.lf-seal-shade {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 5;
+  width: 78px;
+  height: 78px;
+  margin: -39px 0 0 -39px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(60, 18, 28, .5), rgba(60, 18, 28, 0));
+  opacity: 0;
+  pointer-events: none;
 }
-
-.letter.lf-folded > .lf-c { opacity: 0; }
-
-@media (hover: hover) and (pointer: fine) {
-  .lf-folded .lf-flap--top:hover { transform: rotateX(7deg); }
-  .lf-folded .lf-flap--bottom:hover { transform: rotateX(-5deg); }
-}
-
-/* ---------- Opening (times scale with --lf-t; focus opens at .4x) ---------- */
-.letters .letter.lf-opening .letter-seal { animation: lf-seal-free calc(1.5s * var(--lf-t, 1)) linear both; }
-@keyframes lf-seal-free {
-  0% { transform: translateY(var(--lf-fold)); filter: drop-shadow(0 0 0 rgba(90, 30, 44, 0)); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-  16% { transform: translateY(calc(var(--lf-fold) - 12px)) scale(1.16) rotate(-9deg); filter: drop-shadow(0 16px 14px rgba(90, 30, 44, .32)); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  27% { transform: translateY(calc(var(--lf-fold) - 16px)) scale(1.14) rotate(7deg); animation-timing-function: cubic-bezier(.55, 0, .3, 1); }
-  80% { transform: translateY(-10px) scale(1.07) rotate(-3deg); filter: drop-shadow(0 16px 14px rgba(90, 30, 44, .28)); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
-  90% { transform: translateY(2px) scale(.95) rotate(0deg); filter: drop-shadow(0 2px 3px rgba(90, 30, 44, .2)); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
-  100% { transform: none; filter: drop-shadow(0 0 0 rgba(90, 30, 44, 0)); }
-}
-.letter.lf-opening .lf-crack { animation: lf-crack-fade calc(1.5s * var(--lf-t, 1)) linear both; }
-.letter.lf-opening .lf-crack path { animation: lf-crack-draw calc(.24s * var(--lf-t, 1)) var(--ease-out) calc(.2s * var(--lf-t, 1)) both; }
-@keyframes lf-crack-fade { 0%, 14% { opacity: 0; } 18%, 46% { opacity: 1; } 78%, 100% { opacity: 0; } }
-@keyframes lf-crack-draw { to { stroke-dashoffset: 0; } }
-
-.letter.lf-opening .lf-flap--top {
-  animation: lf-open-top calc(1.02s * var(--lf-t, 1)) cubic-bezier(.6, 0, .25, 1) calc(.26s * var(--lf-t, 1)) both;
-}
-.letter.lf-opening .lf-flap--bottom {
-  animation: lf-open-bottom calc(1.02s * var(--lf-t, 1)) cubic-bezier(.6, 0, .25, 1) calc(.38s * var(--lf-t, 1)) both;
-}
-@keyframes lf-open-top { from { transform: rotateX(0deg); } to { transform: rotateX(178deg); } }
-@keyframes lf-open-bottom { from { transform: rotateX(0deg); } to { transform: rotateX(-178deg); } }
-
-/* faces fade as the flaps settle (opacity on the faces, so the flaps stay truly 3D) */
-.letter.lf-opening .lf-flap--top .lf-face { animation: lf-face-out calc(1.02s * var(--lf-t, 1)) linear calc(.26s * var(--lf-t, 1)) both; }
-.letter.lf-opening .lf-flap--bottom .lf-face { animation: lf-face-out calc(1.02s * var(--lf-t, 1)) linear calc(.38s * var(--lf-t, 1)) both; }
-@keyframes lf-face-out { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
-.letter.lf-opening .lf-flap--top .lf-face--front::after,
-.letter.lf-opening .lf-flap--bottom .lf-face--front::after { animation: lf-shade-front calc(1.02s * var(--lf-t, 1)) linear calc(.3s * var(--lf-t, 1)) both; }
-.letter.lf-opening .lf-flap--top .lf-face--back::after,
-.letter.lf-opening .lf-flap--bottom .lf-face--back::after { animation: lf-shade-back calc(1.02s * var(--lf-t, 1)) linear calc(.3s * var(--lf-t, 1)) both; }
-@keyframes lf-shade-front { 0% { opacity: 0; } 45% { opacity: .2; } 100% { opacity: .2; } }
-@keyframes lf-shade-back { 0%, 40% { opacity: .22; } 100% { opacity: 0; } }
-
-/* the letter inside materializes */
-.letter.lf-opening > .lf-c {
-  animation: lf-appear calc(.85s * var(--lf-t, 1)) var(--ease-out) calc((.72s + var(--lf-i, 0) * .08s) * var(--lf-t, 1)) both;
-}
-.letter.lf-opening > .lf-c:nth-child(-n + 4) { animation-name: lf-appear-soft; }
-@keyframes lf-appear { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@keyframes lf-appear-soft { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+.lf-crack { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; transform: scaleX(0); }
+.lf-crack path { fill: none; stroke: rgba(255, 234, 238, .95); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Open: a little ongoing life ---------- */
 .letters .letter.lf-open.lf-live .letter-seal { animation: lf-rock 7s var(--ease-in-out) 1.5s infinite; }
@@ -233,12 +344,13 @@
   .letters .letter.lf-open .letter-seal:hover { scale: 1.08; }
 }
 
-/* airmail stripes: a soft glint runs around the edge now and then */
+/* a glint that runs along the gilt inlay now and then (transform only) */
 .lf-shimmer {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 6px;
+  inset: calc(var(--bp) * -.5 - 1px);
+  z-index: -1;
+  padding: 2px;
+  border-radius: 3px;
   overflow: hidden;
   pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -249,18 +361,18 @@
   position: absolute;
   top: -30%;
   bottom: -30%;
-  left: -34%;
-  width: 34%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 246, 248, .95) 50%, rgba(255, 255, 255, 0));
+  left: -26%;
+  width: 26%;
+  background: linear-gradient(90deg, rgba(255, 244, 210, 0), rgba(255, 246, 214, 1) 50%, rgba(255, 244, 210, 0));
   transform: skewX(-24deg);
   opacity: 0;
 }
-.letter.lf-open.lf-live .lf-shimmer i { animation: lf-glint 8s var(--ease-in-out) 2.2s infinite; }
+html:not(.perf-lite) .letter.lf-open.lf-live .lf-shimmer i { animation: lf-glint 9s var(--ease-in-out) 2.2s infinite; }
 @keyframes lf-glint {
   0% { transform: skewX(-24deg) translateX(0); opacity: 0; }
   4% { opacity: 1; }
   34% { opacity: 1; }
-  38%, 100% { transform: skewX(-24deg) translateX(420%); opacity: 0; }
+  38%, 100% { transform: skewX(-24deg) translateX(520%); opacity: 0; }
 }
 
 /* ---------- Sparkle bursts (Subscribe, and the seal breaking) ---------- */
@@ -269,6 +381,20 @@
 .lf-burst svg { max-width: none; overflow: visible; filter: drop-shadow(0 0 4px rgba(255, 220, 230, .9)); }
 .lf-burst .lf-ring { border-radius: 50%; border: 1px solid rgba(180, 96, 108, .45); box-shadow: 0 0 18px rgba(255, 214, 226, .8), inset 0 0 14px rgba(255, 214, 226, .6); }
 .lf-burst .lf-chip { border-radius: 46% 54% 40% 60%; background: radial-gradient(circle at 35% 30%, #C9707D, #8A3644); }
+.perf-lite .lf-burst svg { filter: none; }
+
+/* ---------- Lite performance: flat paint, no masks, no idle motion ---------- */
+.perf-lite .letter,
+.perf-lite .sub-dialog {
+  --lf-fibers: none;
+  --lf-grain: none;
+  --lf-woodgrain: none;
+  --lf-woodpores: none;
+}
+html.perf-lite:not(.lf-none) .letters .container .letter::after,
+html.perf-lite:not(.lf-none) .sub-dialog .sub-card.letter,
+.perf-lite .lf-face { -webkit-mask: none; mask: none; }
+.perf-lite .lf-shimmer { display: none; }
 
 /* ---------- Reduced motion ---------- */
 .reduce-motion .letter.lf .letter-seal,

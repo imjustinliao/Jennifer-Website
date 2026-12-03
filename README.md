@@ -23,20 +23,25 @@ Handy preview links:
 | --- | --- |
 | `http://localhost:5173/?intro` | Replays the first-visit intro |
 | `http://localhost:5173/?nointro` | Skips the intro |
+| `http://localhost:5173/?lite` | Previews lite mode (what slower phones get) |
 
 ---
 
 ## What's on the page
 
 1. **Intro.** On the first visit, a sparkle ignites and her name writes itself in ink, then the screen dissolves into the sky. It plays once per browser session and can be skipped with a click or key press.
-2. **The sky.** One magical sky sits behind the whole page and changes as you scroll: lavender dawn, golden hour, rose, dusk, twilight and night. Clouds drift, stars twinkle, and the crescent moon travels across.
+2. **The sky.** One magical sky sits behind the whole page and changes as you scroll: lavender dawn, golden hour, rose, dusk, twilight, then night. Clouds drift, stars twinkle, soft light motes float, and the crescent moon travels across.
 3. **The dive.** Scrolling past "Welcome to Vince" works like a camera flying forward. Her tagline (*A spell. A bloodline. A forgotten past.*) passes by, and you fly through a cloud into the story.
-4. **On the shelf.** Her four books are 3D books on a shelf. Hover one and it slides out and tilts with your cursor. Click it for details. On phones, the shelf swipes.
+4. **On the shelf.** Her four books are 3D books floating over a carved shelf. Hover one and it slides out toward you, tilts with your cursor, and a silk ribbon bookmark unfolds with its status while the other books soften out of focus. Click a book for details. On phones, the shelf swipes.
 5. **About.** Her portrait opens like an arched window, next to her bio and a handwritten signature.
-6. **The world.** A time-travel scene counts from 1934 to 1994, followed by the little details of Vince as a book-style table of contents.
-7. **Letters from Vince.** The newsletter card unfolds like a letter, with the latest posts listed underneath.
+6. **The world.** A time-travel scene counts from 1934 to 1994 over a turning moon, followed by the little details of Vince as a book-style table of contents.
+7. **Letters from Vince.** The newsletter letter unfolds as you scroll to it. Every **Subscribe** button opens the same letter as a popup over a soft, textured veil.
 
-Everything respects **Reduce Motion**: if a visitor has it turned on, the page keeps its look but stops the big movements.
+**Living details:** handwritten lines gently wobble, hand-drawn line art "boils" like 2D animation, titles catch a pearl foil shimmer, and the paper has a soft film grain.
+
+**Built for every device:**
+- Everything respects **Reduce Motion**: the look stays, but the big movements stop.
+- Slower devices (or visitors with data saver on) automatically get a **lite mode** with fewer, cheaper effects. Add `?lite` to the URL to preview it.
 
 ---
 
@@ -54,7 +59,9 @@ assets/js/letter.js     The unfolding newsletter letter
 assets/js/magic.js      Reveal animations, wobbling text, cursor and hover effects
 assets/js/intro.js      The first-visit intro
 assets/js/controls.js   The ✦ Design panel (localhost only)
-assets/img/             Portrait (WebP + JPEG), favicon
+assets/img/             Portrait (WebP + JPEG), favicon, app icons
+assets/share/           Link-preview image + looping video (iMessage, Discord, WhatsApp...)
+tools/share-card/       How the share card was made (see its README to regenerate)
 dev.py                  Local preview server with live reload
 .github/workflows/      Publishes the site to GitHub Pages
 ```
@@ -90,15 +97,19 @@ Another option is a tiny serverless function (for example, a Cloudflare Worker) 
 
 ---
 
+## Link previews
+
+When the link is shared, apps show `assets/share/card.jpg` (1200x630). iMessage also plays `assets/share/card.mp4`, a 5-second seamless loop.
+
+The tags live at the top of `index.html` and use the full site address. If the site moves to a custom domain, find and replace `https://imjustinliao.github.io/Jennifer-Website/` there. Apps cache previews, so bump the `?v=1` at the end of the image and video links after changing them.
+
+---
+
 ## Publishing on GitHub Pages
 
 The workflow in `.github/workflows/pages.yml` publishes the site every time `main` is pushed.
 
-One-time setup on GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-
-Note: GitHub Pages on a **private** repository needs a paid GitHub plan. On a free plan, the repository has to be public.
-
-The site will live at `https://<username>.github.io/Jennifer-Website/`. All paths are relative, so it works in that sub-folder.
+It's live at **https://imjustinliao.github.io/Jennifer-Website/**. Pages is set to deploy from GitHub Actions, and each push to `main` goes live in about a minute.
 
 ---
 
