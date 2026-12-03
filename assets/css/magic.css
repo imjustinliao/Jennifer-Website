@@ -409,6 +409,7 @@ html.boil-on .signature .wob-root.is-live .wob-g { animation-play-state: running
 
 .reduce-motion.boil-on :is(.cover-emblem, .footer-bow, .portrait-spark, .dlg-tagline, .signature .wob-g) { animation: none !important; filter: url(#boil-a); }
 .reduce-motion.boil-on .title-glint { filter: url(#boil-a) drop-shadow(0 0 .12em rgba(255, 242, 246, .95)); }
+.reduce-motion.boil-on .footer-bow.reveal.is-in { filter: url(#boil-a) !important; } /* beats the reveal's filter reset */
 
 /* ==========================================================================
    10. Foil: a slow pearlescent highlight sweeps across the handwritten headings.
@@ -419,8 +420,8 @@ html.boil-on .signature .wob-root.is-live .wob-g { animation-play-state: running
 @property --sheen { syntax: "<number>"; inherits: true; initial-value: -1; }
 @keyframes foil-sweep { 0% { --sheen: -.4; } 36%, 100% { --sheen: 1.4; } }
 :root {
-  --foil-band: linear-gradient(100deg, transparent 36%, rgba(205, 182, 224, .5) 43%, rgba(255, 248, 245, .74) 50%, rgba(244, 202, 216, .58) 55%, rgba(178, 200, 230, .46) 60%, transparent 67%);
-  --foil-band-wide: linear-gradient(100deg, transparent 44.6%, rgba(205, 182, 224, .5) 47.1%, rgba(255, 248, 245, .74) 50%, rgba(244, 202, 216, .58) 51.8%, rgba(178, 200, 230, .46) 53.4%, transparent 55.6%);
+  --foil-band: linear-gradient(100deg, transparent 36%, rgba(205, 182, 224, .42) 43%, rgba(255, 248, 245, .62) 50%, rgba(244, 202, 216, .5) 55%, rgba(178, 200, 230, .4) 60%, transparent 67%);
+  --foil-band-wide: linear-gradient(100deg, transparent 44.6%, rgba(205, 182, 224, .42) 47.1%, rgba(255, 248, 245, .62) 50%, rgba(244, 202, 216, .5) 51.8%, rgba(178, 200, 230, .4) 53.4%, transparent 55.6%);
 }
 html:not(.perf-lite):not(.reduce-motion) .foil { animation: foil-sweep 13s cubic-bezier(.45, .05, .4, 1) var(--foil-delay, 1.5s) infinite paused; }
 html:not(.perf-lite):not(.reduce-motion) .foil.is-live { animation-play-state: running; }
@@ -436,6 +437,8 @@ html:not(.perf-lite):not(.reduce-motion) .foil :is(.w, .wob-g) {
   background-size: var(--fw, 0px) 100%, 100% 100%;
   background-position: calc(var(--sheen) * var(--fw, 0px) - var(--fx, 0px) - var(--fw, 0px) / 2) 0, 0 0;
 }
+/* with a clipped-text fill, a text-shadow would paint over the ink: move the hero's glow beneath it */
+html:not(.perf-lite):not(.reduce-motion) .hero-title { text-shadow: none; filter: drop-shadow(0 2px 30px rgba(255, 244, 240, .55)); }
 html:not(.perf-lite):not(.reduce-motion) .hero-title .ink-write {
   background-image: var(--foil-band-wide), linear-gradient(currentColor, currentColor);
   background-size: 300% 100%, 100% 100%;
