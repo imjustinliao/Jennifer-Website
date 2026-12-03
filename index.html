@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Jeniffer Arvayo · Romance, Magic &amp; Mystery</title>
+  <meta name="description" content="Jeniffer Arvayo is an indie author writing romance, magic, and mystery. Framed by Fate is set in Vince, Wisconsin, in 1994, and her mini novella Serene arrives in January." />
+  <meta name="theme-color" content="#C9B8D6" />
+  <meta name="color-scheme" content="light" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Jeniffer Arvayo · Romance, Magic &amp; Mystery" />
+  <meta property="og:description" content="Welcome to Vince. Romance with a little magic and a little mystery." />
+  <meta property="og:image" content="assets/img/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script>
+    /* Runs before paint: feature flags + first-visit intro (with a safety net). */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) d.classList.add('reduce-motion');
+      var force = /[?&]intro\b/.test(location.search);
+      var seen = /[?&]nointro\b/.test(location.search);
+      try { seen = seen || sessionStorage.getItem('ja-intro-seen') === '1'; } catch (e) {}
+      if (force || (!reduced && !seen)) {
+        d.classList.add('intro-on');
+        setTimeout(function () {
+          if (d.classList.contains('intro-on')) {
+            d.classList.remove('intro-on');
+            d.classList.add('intro-done');
+            window.dispatchEvent(new Event('ja:intro-done'));
+          }
+        }, 6000);
+      } else {
+        d.classList.add('intro-done');
+      }
+    })();
+  </script>
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Special+Elite&display=swap" />
+
+  <!-- Base styles first, then one stylesheet per feature -->
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/sky.css" />
+  <link rel="stylesheet" href="assets/css/camera.css" />
+  <link rel="stylesheet" href="assets/css/shelf.css" />
+  <link rel="stylesheet" href="assets/css/letter.css" />
+  <link rel="stylesheet" href="assets/css/magic.css" />
+  <link rel="stylesheet" href="assets/css/intro.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Jeniffer Arvayo",
+    "jobTitle": "Author",
+    "description": "Indie author writing romance, magic, and mystery.",
+    "sameAs": [
+      "https://www.instagram.com/jenifferarvayowrites/",
+      "https://www.tiktok.com/@jennybooksandauthor",
+      "https://jeniffers-newsletter-948157.beehiiv.com/"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <!-- Icon + illustration sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 0C12.9 8.6 15.4 11.1 24 12 15.4 12.9 12.9 15.4 12 24 11.1 15.4 8.6 12.9 0 12 8.6 11.1 11.1 8.6 12 0Z" fill="currentColor"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"/></symbol>
+      <symbol id="i-bow" viewBox="0 0 64 32"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M29 14C22 4 9 2 7.5 9.5 6 17 20 19 29 17"/><path d="M35 14C42 4 55 2 56.5 9.5 58 17 44 19 35 17"/><rect x="29" y="12.5" width="6" height="6.5" rx="2.5"/><path d="M30 19l-7 11 4-1 1.5 3.2L32 19.5"/><path d="M34 19l7 11-4-1-1.5 3.2L32 19.5"/></g></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/></g></symbol>
+      <symbol id="i-tiktok" viewBox="0 0 24 24"><path fill="currentColor" d="M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.4 1.4V6.6a4.5 4.5 0 0 1-4.4-4.6Z"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></g></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+
+      <!-- Cover emblems (thin line art) -->
+      <symbol id="e-bottle" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="27" y="5" width="10" height="6" rx="1.5"/><path d="M29 11v6m6-6v6"/><path d="M29 17c0 4-11 6-11 16v17c0 4 3 7 7 7h14c4 0 7-3 7-7V33c0-10-11-12-11-16"/><rect x="23" y="35" width="18" height="12" rx="1"/><path d="M32 38.5c.4 2 1 2.6 3 3-2 .4-2.6 1-3 3-.4-2-1-2.6-3-3 2-.4 2.6-1 3-3Z" fill="currentColor" stroke="none"/><path d="M46 20c4-6 9-7 12-6-1 4-5 7-10 7m0-1c1-5 0-9-3-11"/></g></symbol>
+      <symbol id="e-frame" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="6" width="44" height="54" rx="1"/><path d="M18 54V28a14 14 0 0 1 28 0v26Z"/><circle cx="10" cy="6" r="2.2"/><circle cx="54" cy="6" r="2.2"/><circle cx="10" cy="60" r="2.2"/><circle cx="54" cy="60" r="2.2"/><path d="M37.5 35.5a7 7 0 1 1-6.8-8.7 5.4 5.4 0 0 0 6.8 8.7Z" fill="currentColor" stroke="none"/></g></symbol>
+      <symbol id="e-town" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 50h56"/><path d="M8 50V39l6-6 6 6v11"/><path d="M22 50V35h10v15"/><path d="M34 50V36l6-6 6 6v14M40 30V17m-2.5 3h5"/><path d="M48 50v-9l5-4 5 4v9"/><path d="M12 50v-5h4v5M26 39h2m-2 4h2M39 41h2v4h-2Z"/><path d="M6 55c3-1.5 6-1.5 9 0s6 1.5 9 0 6-1.5 9 0 6 1.5 9 0 6-1.5 9 0 6 1.5 9 0"/></g><g fill="currentColor"><circle cx="9" cy="12" r="1"/><circle cx="19" cy="21" r=".8"/><circle cx="28" cy="9" r="1"/><circle cx="52" cy="14" r="1"/><circle cx="57" cy="26" r=".8"/><circle cx="13" cy="28" r=".7"/></g></symbol>
+      <symbol id="e-citymoon" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M42 30a16 16 0 1 1-13.5-19.7A12.5 12.5 0 0 0 42 30Z"/><path d="M4 58h56M8 58V46h5v12M15 58V40h6v18M23 58V44l4-4 4 4v14M33 58V36h5v22M40 58V42h7v16M49 58V47l3-3 3 3v11"/></g><g fill="currentColor"><path d="M50 8c.4 2.6 1.2 3.4 3.8 3.8-2.6.4-3.4 1.2-3.8 3.8-.4-2.6-1.2-3.4-3.8-3.8 2.6-.4 3.4-1.2 3.8-3.8Z"/><circle cx="56" cy="22" r=".9"/><circle cx="46" cy="20" r=".7"/></g></symbol>
+    </defs>
+  </svg>
+  <!-- INTRO:START (owner: intro agent) -->
+  <div class="intro" data-intro aria-hidden="true">
+    <div class="intro-veil"><div class="intro-glow"></div></div>
+    <div class="intro-clouds">
+      <i style="--x:4%;--y:4%;--s:54vmax;--dx:-36vw;--dy:-32vh;--o:.6"></i>
+      <i style="--x:50%;--y:-14%;--s:52vmax;--dx:0vw;--dy:-46vh;--o:.55;--d:-1.6s"></i>
+      <i style="--x:96%;--y:6%;--s:56vmax;--dx:36vw;--dy:-32vh;--o:.6;--d:-3.1s"></i>
+      <i style="--x:110%;--y:54%;--s:48vmax;--dx:46vw;--dy:0vh;--o:.5;--d:-.8s"></i>
+      <i style="--x:94%;--y:100%;--s:58vmax;--dx:36vw;--dy:34vh;--o:.7;--d:-2.2s"></i>
+      <i style="--x:50%;--y:116%;--s:56vmax;--dx:0vw;--dy:48vh;--o:.7;--d:-4s"></i>
+      <i style="--x:6%;--y:98%;--s:58vmax;--dx:-36vw;--dy:34vh;--o:.7;--d:-1.2s"></i>
+      <i style="--x:-10%;--y:52%;--s:48vmax;--dx:-46vw;--dy:0vh;--o:.5;--d:-2.8s"></i>
+    </div>
+    <div class="intro-specks">
+      <svg viewBox="0 0 24 24" style="--x:27%;--y:30%;--s:16px;--c:var(--rose);--d:.9s"><use href="#i-sparkle"/></svg>
+      <svg viewBox="0 0 24 24" style="--x:72%;--y:25%;--s:22px;--c:var(--mauve);--d:1.15s"><use href="#i-sparkle"/></svg>
+      <svg viewBox="0 0 24 24" style="--x:81%;--y:63%;--s:13px;--c:var(--rosewood-2);--d:1.5s;--o:.6"><use href="#i-sparkle"/></svg>
+      <svg viewBox="0 0 24 24" style="--x:20%;--y:67%;--s:19px;--c:var(--mauve);--d:1.05s"><use href="#i-sparkle"/></svg>
+      <svg viewBox="0 0 24 24" style="--x:62%;--y:79%;--s:12px;--c:var(--rose);--d:1.7s"><use href="#i-sparkle"/></svg>
+      <svg viewBox="0 0 24 24" style="--x:39%;--y:19%;--s:12px;--c:var(--rosewood-2);--d:1.35s;--o:.6"><use href="#i-sparkle"/></svg>
+    </div>
+    <div class="intro-stage">
+      <div class="intro-mark">
+        <span class="intro-spark">
+          <span class="intro-halo"></span>
+          <span class="intro-rays"></span>
+          <svg viewBox="0 0 24 24"><use href="#i-sparkle"/></svg>
+        </span>
+        <p class="intro-name"><span class="intro-ink">Jeniffer Arvayo</span><span class="intro-pen"><svg viewBox="0 0 24 24"><use href="#i-sparkle"/></svg><i></i></span></p>
+        <p class="intro-line">Romance <span>·</span> Magic <span>·</span> Mystery</p>
+      </div>
+    </div>
+    <div class="intro-haze"></div>
+  </div>
+  <!-- INTRO:END -->
+
+  <!-- SKY:START (owner: sky agent). One living sky behind the whole page; sky.js drives it. -->
+  <div class="sky" data-sky-root aria-hidden="true">
+    <div class="sky-zone sky-zone--dawn" data-zone="dawn"></div>
+    <div class="sky-zone sky-zone--golden" data-zone="golden"></div>
+    <div class="sky-zone sky-zone--rose" data-zone="rose"></div>
+    <div class="sky-zone sky-zone--dusk" data-zone="dusk"></div>
+    <div class="sky-zone sky-zone--twilight" data-zone="twilight"></div>
+    <div class="sky-zone sky-zone--night" data-zone="night"></div>
+    <div class="sky-sun" data-sky-sun></div>
+    <div class="sky-aurora" data-sky-aurora>
+      <i style="--t:10%;--r:-7deg;--dur:26s"></i>
+      <i style="--t:24%;--r:5deg;--dur:34s;--delay:-14s"></i>
+    </div>
+    <div class="sky-clouds" data-sky-clouds></div>
+  </div>
+  <div class="sky-night" data-sky-night aria-hidden="true"></div>
+  <div class="sky-stars" aria-hidden="true"><canvas data-sparkles></canvas></div>
+  <!-- SKY:END -->
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="announce">
+    <button class="announce-link" type="button" data-book="serene">
+      <svg class="announce-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      <span><em>Serene</em>, a mini novella, arrives January 2027</span>
+    </button>
+  </div>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <div class="header-left">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+          <span class="menu-toggle-lines" aria-hidden="true"><i></i><i></i></span>
+          <span class="menu-toggle-label">Menu</span>
+        </button>
+        <nav class="nav-inline" aria-label="Primary">
+          <a href="#books">Books</a>
+          <a href="#about">About</a>
+          <a href="#vince">Vince</a>
+        </nav>
+      </div>
+
+      <a class="wordmark" href="#top" aria-label="Jeniffer Arvayo, back to top">Jeniffer Arvayo</a>
+
+      <div class="header-right">
+        <a class="icon-link hide-sm" href="https://www.instagram.com/jenifferarvayowrites/" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg aria-hidden="true"><use href="#i-instagram"/></svg>
+        </a>
+        <a class="icon-link hide-sm" href="https://www.tiktok.com/@jennybooksandauthor" target="_blank" rel="noopener" aria-label="TikTok">
+          <svg aria-hidden="true"><use href="#i-tiktok"/></svg>
+        </a>
+        <a class="btn btn-ink btn-sm header-cta" href="#letters">
+          <svg class="show-sm" aria-hidden="true"><use href="#i-mail"/></svg>
+          <span class="hide-sm">Subscribe</span>
+          <span class="sr-only show-sm">Subscribe to Letters from Vince</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-screen menu (phones and tablets) -->
+  <div class="menu" id="menu" data-menu hidden>
+    <div class="menu-sky" aria-hidden="true"></div>
+    <nav class="menu-nav" aria-label="Menu">
+      <a href="#books" style="--i:0"><span class="menu-num">i.</span>Books</a>
+      <a href="#about" style="--i:1"><span class="menu-num">ii.</span>About</a>
+      <a href="#vince" style="--i:2"><span class="menu-num">iii.</span>Vince</a>
+      <a href="#letters" style="--i:3"><span class="menu-num">iv.</span>Letters</a>
+    </nav>
+    <div class="menu-foot" style="--i:4">
+      <a href="https://www.instagram.com/jenifferarvayowrites/" target="_blank" rel="noopener">Instagram</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://www.tiktok.com/@jennybooksandauthor" target="_blank" rel="noopener">TikTok</a>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- DIVE:START (owner: camera agent). Tall scroll track; the hero sticks while the camera dives in. -->
+    <div class="dive" id="top" data-dive>
+      <section class="hero" data-hero data-sky="dawn">
+        <div class="hero-content" data-hero-content>
+          <p class="kicker hero-in" style="--d:.1s">Jeniffer Arvayo <span class="dot">·</span> Fantasy Author</p>
+          <h1 class="hero-title"><span class="ink-write">Welcome to Vince</span></h1>
+          <p class="hero-sub hero-in" style="--d:.85s">Romance with a little magic and a little mystery, in a small town where the past never stays buried.</p>
+          <p class="sr-only">A spell. A bloodline. A forgotten past.</p>
+          <div class="hero-actions hero-in" style="--d:1.05s">
+            <a class="btn btn-ink" href="#books"><span>Explore Books</span></a>
+            <a class="btn btn-ghost" href="#letters"><span>Subscribe</span></a>
+          </div>
+        </div>
+        <!-- data-range: when each word lives in the dive (0..1); data-drift: which way it slips past the lens -->
+        <div class="dive-words" aria-hidden="true">
+          <p class="dive-word" data-range="0.17,0.47" data-drift="-0.1,-0.06">A spell.</p>
+          <p class="dive-word" data-range="0.37,0.66" data-drift="0.1,0.05">A bloodline.</p>
+          <p class="dive-word" data-range="0.56,0.86" data-drift="0,-0.09">A forgotten past.</p>
+        </div>
+        <div class="dive-wash" aria-hidden="true">
+          <i class="dive-fog"></i>
+          <i class="dive-halo"></i>
+          <i class="dive-puff" data-ang="-150" data-d="0.08" data-delay="0"></i>
+          <i class="dive-puff" data-ang="-40" data-d="0.12" data-delay="0.06"></i>
+          <i class="dive-puff" data-ang="30" data-d="0.06" data-delay="0.14"></i>
+          <i class="dive-puff" data-ang="110" data-d="0.1" data-delay="0.1"></i>
+          <i class="dive-puff" data-ang="175" data-d="0.14" data-delay="0.2"></i>
+        </div>
+      </section>
+    </div>
+    <!-- DIVE:END -->
+
+    <!-- ============ BOOKS ============ -->
+    <section class="section books" id="books" aria-labelledby="books-title" data-sky="golden">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">The Books</p>
+          <h2 class="section-title" id="books-title" data-split>On the shelf</h2>
+          <p class="section-lede" data-split>Romance, magic, and mystery, one story at a time.</p>
+        </header>
+
+        <!-- SHELF:START (owner: shelf agent) -->
+        <ul class="shelf" role="list" data-shelf>
+          <li class="book" data-book-id="serene" style="--k:.085">
+            <div class="book-scene" aria-hidden="true">
+              <div class="book-stage">
+                <div class="ledge"><span class="ledge-top"></span><span class="ledge-front"></span><span class="ledge-shade"></span><span class="bookend bookend--l"></span><span class="bookend bookend--r"></span></div>
+                <span class="book-glow"></span>
+                <span class="book-shadow"></span>
+                <div class="book-3d cover--serene">
+                  <div class="cover cover--serene">
+                    <span class="cover-author">Jeniffer Arvayo</span>
+                    <svg class="cover-emblem"><use href="#e-bottle"/></svg>
+                    <span class="cover-title">Serene</span>
+                    <span class="cover-sub">a mini novella</span>
+                  </div>
+                  <div class="face face--spine"><span class="spine-title">Serene</span><span class="spine-mark">JA</span></div>
+                  <div class="face face--pages"></div>
+                  <div class="face face--top"></div>
+                  <div class="face face--back"></div>
+                </div>
+              </div>
+            </div>
+            <div class="book-meta">
+              <p class="book-status"><span class="pill pill--soon"><span>January 2027</span></span></p>
+              <h3 class="book-title"><button type="button" class="book-open" data-book="serene" aria-haspopup="dialog">Serene</button></h3>
+              <p class="book-line">1934. An apothecary, a rooster named Frankie, and where the spell begins.</p>
+            </div>
+          </li>
+          <li class="book" data-book-id="fate" style="--k:.165">
+            <div class="book-scene" aria-hidden="true">
+              <div class="book-stage">
+                <div class="ledge"><span class="ledge-top"></span><span class="ledge-front"></span><span class="ledge-shade"></span><span class="bookend bookend--l"></span><span class="bookend bookend--r"></span></div>
+                <span class="book-glow"></span>
+                <span class="book-shadow"></span>
+                <div class="book-3d cover--fate">
+                  <div class="cover cover--fate">
+                    <span class="cover-author">Jeniffer Arvayo</span>
+                    <svg class="cover-emblem"><use href="#e-frame"/></svg>
+                    <span class="cover-title">Framed by Fate</span>
+                    <span class="cover-sub">a novel</span>
+                  </div>
+                  <div class="face face--spine"><span class="spine-title">Framed by Fate</span><span class="spine-mark">JA</span></div>
+                  <div class="face face--pages"></div>
+                  <div class="face face--top"></div>
+                  <div class="face face--back"></div>
+                </div>
+              </div>
+            </div>
+            <div class="book-meta">
+              <p class="book-status"><span class="pill"><span>In progress</span></span></p>
+              <h3 class="book-title"><button type="button" class="book-open" data-book="fate" aria-haspopup="dialog">Framed by Fate</button></h3>
+              <p class="book-line">Vince, Wisconsin, 1994. A spell, a bloodline, and a forgotten past.</p>
+            </div>
+          </li>
+          <li class="book" data-book-id="vince" style="--k:.14">
+            <div class="book-scene" aria-hidden="true">
+              <div class="book-stage">
+                <div class="ledge"><span class="ledge-top"></span><span class="ledge-front"></span><span class="ledge-shade"></span><span class="bookend bookend--l"></span><span class="bookend bookend--r"></span></div>
+                <span class="book-glow"></span>
+                <span class="book-shadow"></span>
+                <div class="book-3d cover--vince">
+                  <div class="cover cover--vince">
+                    <span class="cover-author">Jeniffer Arvayo</span>
+                    <svg class="cover-emblem"><use href="#e-town"/></svg>
+                    <span class="cover-title">Vince</span>
+                    <span class="cover-sub">coming soon</span>
+                  </div>
+                  <div class="face face--spine"><span class="spine-title">Vince</span><span class="spine-mark">JA</span></div>
+                  <div class="face face--pages"></div>
+                  <div class="face face--top"></div>
+                  <div class="face face--back"></div>
+                </div>
+              </div>
+            </div>
+            <div class="book-meta">
+              <p class="book-status"><span class="pill"><span>Coming soon</span></span></p>
+              <h3 class="book-title"><button type="button" class="book-open" data-book="vince" aria-haspopup="dialog">Vince</button></h3>
+              <p class="book-line">Details coming soon. Hear first in the letters.</p>
+            </div>
+          </li>
+          <li class="book" data-book-id="moon" style="--k:.155">
+            <div class="book-scene" aria-hidden="true">
+              <div class="book-stage">
+                <div class="ledge"><span class="ledge-top"></span><span class="ledge-front"></span><span class="ledge-shade"></span><span class="bookend bookend--l"></span><span class="bookend bookend--r"></span></div>
+                <span class="book-glow"></span>
+                <span class="book-shadow"></span>
+                <div class="book-3d cover--moon">
+                  <div class="cover cover--moon">
+                    <span class="cover-author">Jeniffer Arvayo</span>
+                    <svg class="cover-emblem"><use href="#e-citymoon"/></svg>
+                    <span class="cover-title">City of the Moon</span>
+                    <span class="cover-sub">coming soon</span>
+                  </div>
+                  <div class="face face--spine"><span class="spine-title">City of the Moon</span><span class="spine-mark">JA</span></div>
+                  <div class="face face--pages"></div>
+                  <div class="face face--top"></div>
+                  <div class="face face--back"></div>
+                </div>
+              </div>
+            </div>
+            <div class="book-meta">
+              <p class="book-status"><span class="pill"><span>Coming soon</span></span></p>
+              <h3 class="book-title"><button type="button" class="book-open" data-book="moon" aria-haspopup="dialog">City of the Moon</button></h3>
+              <p class="book-line">Details coming soon. Hear first in the letters.</p>
+            </div>
+          </li>
+        </ul>
+        <div class="shelf-dots" aria-hidden="true" data-shelf-dots><span></span><span></span><span></span><span></span></div>
+        <!-- SHELF:END -->
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="section about" id="about" aria-labelledby="about-title" data-sky="rose">
+      <div class="container about-grid">
+        <figure class="portrait reveal" data-portrait>
+          <div class="arch-outline" aria-hidden="true"></div>
+          <div class="arch">
+            <picture>
+              <source type="image/webp" srcset="assets/img/jeniffer-600.webp 600w, assets/img/jeniffer-820.webp 820w" sizes="(min-width: 960px) 440px, (min-width: 600px) 60vw, 82vw" />
+              <img src="assets/img/jeniffer-600.jpg" srcset="assets/img/jeniffer-600.jpg 600w, assets/img/jeniffer-820.jpg 820w" sizes="(min-width: 960px) 440px, (min-width: 600px) 60vw, 82vw" width="820" height="1025" loading="lazy" decoding="async" alt="Jeniffer Arvayo smiling, in a brown top against a soft grey backdrop" />
+            </picture>
+          </div>
+          <svg class="portrait-spark ps-1" aria-hidden="true"><use href="#i-sparkle"/></svg>
+          <svg class="portrait-spark ps-2" aria-hidden="true"><use href="#i-sparkle"/></svg>
+          <svg class="portrait-spark ps-3" aria-hidden="true"><use href="#i-sparkle"/></svg>
+        </figure>
+
+        <div class="about-copy">
+          <p class="kicker reveal">About the Author</p>
+          <h2 class="section-title reveal" id="about-title" data-split>Hi, I&rsquo;m Jeniffer</h2>
+          <p class="lead reveal" data-split>I&rsquo;m an indie author writing romance, magic, and mystery.</p>
+          <p class="reveal">My book <em>Framed by Fate</em> is set in Vince, Wisconsin, in 1994, and my mini novella <em>Serene</em> is coming in January.</p>
+          <p class="reveal">Find me on Instagram <a class="link" href="https://www.instagram.com/jenifferarvayowrites/" target="_blank" rel="noopener">@jenifferarvayowrites</a> and in my newsletter, <a class="link" href="#letters">Letters from Vince</a>.</p>
+
+          <dl class="facts reveal">
+            <div><dt>Writes</dt><dd>Romance · Magic · Mystery</dd></div>
+            <div><dt>Home, in fiction</dt><dd>Vince, Wisconsin</dd></div>
+            <div><dt>On the desk</dt><dd><em>Framed by Fate</em>, Draft 2</dd></div>
+          </dl>
+
+          <p class="signature reveal" aria-label="xo, Jeniffer"><span class="ink-write" data-wobble>xo, Jeniffer</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE WORLD ============ -->
+    <section class="section world" id="vince" aria-labelledby="world-title" data-sky="dusk">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">The World</p>
+          <h2 class="section-title" id="world-title" data-split>Same world, sixty years apart</h2>
+          <p class="section-lede" data-split>Cozy on the surface. Something old and a little bit magical underneath.</p>
+        </header>
+      </div>
+
+      <!-- ERA:START (owner: camera agent). Pinned "time travel" scene, 1934 to 1994. -->
+      <div class="era-scene" data-era>
+        <div class="era-stage" data-era-stage>
+          <div class="era-clock" aria-hidden="true">
+            <!-- a real little moon: pearl body, faint maria + craters that turn slowly, a soft phase shadow -->
+            <svg class="era-moon" viewBox="-30 -30 60 60" focusable="false">
+              <defs>
+                <clipPath id="eraDisc"><circle r="30"/></clipPath>
+                <radialGradient id="eraBody" cx=".42" cy=".38" r=".68"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFF8F4"/><stop offset=".82" stop-color="#FAEDEE"/><stop offset="1" stop-color="#F0DDE4"/></radialGradient>
+                <radialGradient id="eraMare"><stop offset="0" stop-color="#B3A0BB" stop-opacity=".26"/><stop offset=".68" stop-color="#C0AEC5" stop-opacity=".17"/><stop offset="1" stop-color="#C2B1C6" stop-opacity="0"/></radialGradient>
+                <filter id="eraSoft" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="1.4"/></filter>
+              </defs>
+              <g clip-path="url(#eraDisc)">
+                <circle r="30" fill="url(#eraBody)"/>
+                <g class="era-moon-surface" data-era-surface>
+                  <ellipse class="era-mare" fill="url(#eraMare)" cx="-8" cy="-11" rx="9" ry="7.5"/>
+                  <ellipse class="era-mare" fill="url(#eraMare)" cx="5" cy="-10" rx="5.5" ry="5"/>
+                  <ellipse class="era-mare" fill="url(#eraMare)" cx="10" cy="-1" rx="6.5" ry="5.5"/>
+                  <ellipse class="era-mare" fill="url(#eraMare)" cx="-16" cy="2" rx="8" ry="12"/>
+                  <ellipse class="era-mare" fill="url(#eraMare)" cx="17" cy="6" rx="4.2" ry="5.5"/>
+                  <ellipse class="era-mare" fill="url(#eraMare)" cx="-5" cy="11" rx="6.5" ry="4.2"/>
+                  <ellipse class="era-mare" fill="url(#eraMare)" cx="22" cy="-6" rx="3.2" ry="2.8"/>
+                  <circle class="era-crater" cx="-4" cy="20" r="1.5"/>
+                  <circle class="era-crater" cx="12" cy="15" r="1.1"/>
+                  <circle class="era-crater" cx="-18" cy="-15" r=".9"/>
+                  <circle class="era-crater" cx="2" cy="-21" r=".8"/>
+                  <circle class="era-crater" cx="21" cy="15" r=".9"/>
+                  <circle class="era-crater" cx="-13" cy="19" r="1.1"/>
+                  <circle class="era-crater" cx="6" cy="4" r=".7"/>
+                  <circle class="era-crater" cx="-23" cy="9" r=".9"/>
+                  <circle class="era-crater" cx="15" cy="-17" r=".8"/>
+                </g>
+                <path class="era-moon-shadow" data-era-shadow filter="url(#eraSoft)" d="M0 -30A19.11 30 0 0 0 0 30L-38 38L-38 -38Z"/>
+              </g>
+            </svg>
+            <p class="era-place">Vince, Wisconsin</p>
+            <p class="era-count" data-era-count>1934</p>
+          </div>
+          <div class="era-cards">
+            <article class="era" data-era-item="1934">
+              <p class="era-year">1934</p>
+              <h3 class="era-title">Serene</h3>
+              <p class="era-text">Five chapters, arriving in January. Where the bloodline, and the spell, begins.</p>
+            </article>
+            <article class="era" data-era-item="1994">
+              <p class="era-year">1994</p>
+              <h3 class="era-title">Framed by Fate</h3>
+              <p class="era-text">Draft 2. Romance, magic, and a mystery somebody tried very hard to forget.</p>
+            </article>
+          </div>
+          <div class="era-rail" aria-hidden="true">
+            <span class="era-rail-end">1934</span>
+            <span class="era-rail-track" data-era-track>
+              <span class="era-rail-fill" data-era-fill></span>
+              <svg class="era-rail-moon" data-era-marker focusable="false"><use href="#i-moon"/></svg>
+            </span>
+            <span class="era-rail-end">1994</span>
+          </div>
+        </div>
+      </div>
+      <!-- ERA:END -->
+
+      <div class="container">
+        <figure class="feeling reveal">
+          <blockquote><p data-wobble>Small towns, second chances &amp; found family.</p></blockquote>
+          <figcaption class="kicker">The feeling I&rsquo;m chasing</figcaption>
+        </figure>
+
+        <div class="contents reveal">
+          <div class="contents-head">
+            <p class="kicker">Contents</p>
+            <p class="contents-sub">The little things, pinned to the wall</p>
+          </div>
+          <ol class="toc">
+            <li><details><summary><span class="toc-row"><span class="toc-num">i.</span><span class="toc-name">Main Street, Vince</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-where">1994</span></span></summary><p>Fall, when the whole town turns gold. Everybody knows everybody, and everybody&rsquo;s business.</p></details></li>
+            <li><details><summary><span class="toc-row"><span class="toc-num">ii.</span><span class="toc-name">The apothecary shop</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-where">1934</span></span></summary><p>Serene Elizabeth Holloway, her mother Irene, and the shop that holds the whole family together, until Mr. Thompson says they have to close it.</p></details></li>
+            <li><details><summary><span class="toc-row"><span class="toc-num">iii.</span><span class="toc-name">Frankie (Frankfurt)</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-where">1934</span></span></summary><p>Serene&rsquo;s pet rooster, a birthday gift from Peter, and honestly a main character.</p></details></li>
+            <li><details><summary><span class="toc-row"><span class="toc-num">iv.</span><span class="toc-name">Miss Patterson&rsquo;s choco balls</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-where">1934</span></span></summary><p>Little chocolate doughnut holes, chocolate all over, delivered with opinions. Including that Jonathan should pick law school over music.</p></details></li>
+            <li><details><summary><span class="toc-row"><span class="toc-num">v.</span><span class="toc-name">Christmas in Vince</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-where">1994</span></span></summary><p>Snow, string lights, and 1994. My favorite season in my favorite made-up town.</p></details></li>
+            <li><details><summary><span class="toc-row"><span class="toc-num">vi.</span><span class="toc-name">The lake at golden hour</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-where">1994</span></span></summary><p>Where people in Vince go to think, to confess things, and to not quite say what they mean.</p></details></li>
+            <li><details><summary><span class="toc-row"><span class="toc-num">vii.</span><span class="toc-name">Letters from Vince</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-where">Always</span></span></summary><p>Old mail, older secrets. The past in this town doesn&rsquo;t stay buried. It gets delivered.</p></details></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Words ribbon -->
+    <div class="ribbon" aria-hidden="true">
+      <div class="ribbon-track">
+        <span>a spell</span><svg><use href="#i-sparkle"/></svg><span>a bloodline</span><svg><use href="#i-sparkle"/></svg><span>a forgotten past</span><svg><use href="#i-sparkle"/></svg><span>found family</span><svg><use href="#i-sparkle"/></svg><span>second chances</span><svg><use href="#i-sparkle"/></svg><span>Auntie Gev</span><svg><use href="#i-sparkle"/></svg>
+        <span>a spell</span><svg><use href="#i-sparkle"/></svg><span>a bloodline</span><svg><use href="#i-sparkle"/></svg><span>a forgotten past</span><svg><use href="#i-sparkle"/></svg><span>found family</span><svg><use href="#i-sparkle"/></svg><span>second chances</span><svg><use href="#i-sparkle"/></svg><span>Auntie Gev</span><svg><use href="#i-sparkle"/></svg>
+      </div>
+    </div>
+
+    <!-- ============ NEWSLETTER ============ -->
+    <section class="section letters" id="letters" aria-labelledby="letters-title" data-sky="twilight">
+      <div class="container">
+        <div class="letter" data-letter>
+          <div class="letter-seal" aria-hidden="true"><span>JA</span></div>
+          <p class="kicker">The Newsletter</p>
+          <h2 class="section-title" id="letters-title" data-wobble>Letters from Vince</h2>
+          <p class="section-lede">Old mail, older secrets. First chapters, cover reveals, and little things from Vince, delivered to your inbox.</p>
+
+          <form class="subscribe" data-subscribe novalidate>
+            <label class="sr-only" for="email">Email address</label>
+            <div class="field">
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your email address" required />
+              <button class="btn btn-ink" type="submit"><span>Subscribe</span></button>
+            </div>
+            <p class="form-note" data-form-note aria-live="polite">Free to join. Unsubscribe anytime.</p>
+          </form>
+
+          <div class="latest">
+            <p class="kicker">Latest letters</p>
+            <ul class="latest-list" role="list">
+              <li>
+                <a href="https://jeniffers-newsletter-948157.beehiiv.com/p/serene-chapter-1-serpent" target="_blank" rel="noopener">
+                  <span class="latest-date">Dec 2, 2026</span>
+                  <span class="latest-title">Serene, Chapter 1: Serpent</span>
+                  <span class="latest-sub">A first look, just for you</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://jeniffers-newsletter-948157.beehiiv.com/p/welcome-to-letters-from-vince" target="_blank" rel="noopener">
+                  <span class="latest-date">Dec 2, 2026</span>
+                  <span class="latest-title">Welcome to Letters from Vince!</span>
+                  <span class="latest-sub">Where it all starts</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-sky="night">
+    <div class="container">
+      <svg class="footer-bow reveal" aria-hidden="true"><use href="#i-bow"/></svg>
+      <p class="footer-mark reveal" data-wobble>Jeniffer Arvayo</p>
+      <p class="kicker reveal">Romance <span class="dot">·</span> Magic <span class="dot">·</span> Mystery</p>
+      <nav class="footer-nav reveal" aria-label="Footer">
+        <a href="#books">Books</a>
+        <a href="#about">About</a>
+        <a href="#vince">Vince</a>
+        <a href="#letters">Letters</a>
+      </nav>
+      <div class="footer-social reveal">
+        <a class="icon-link" href="https://www.instagram.com/jenifferarvayowrites/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-instagram"/></svg></a>
+        <a class="icon-link" href="https://www.tiktok.com/@jennybooksandauthor" target="_blank" rel="noopener" aria-label="TikTok"><svg aria-hidden="true"><use href="#i-tiktok"/></svg></a>
+        <a class="icon-link" href="https://jeniffers-newsletter-948157.beehiiv.com/" target="_blank" rel="noopener" aria-label="Newsletter on beehiiv"><svg aria-hidden="true"><use href="#i-mail"/></svg></a>
+      </div>
+      <p class="fineprint">&copy; <span data-year>2026</span> Jeniffer Arvayo. Written with a little magic.</p>
+    </div>
+  </footer>
+
+  <!-- Book details -->
+  <dialog class="book-dialog" data-book-dialog aria-labelledby="dlg-title" data-lenis-prevent>
+    <div class="dlg">
+      <button class="dlg-close" type="button" data-dialog-close aria-label="Close">
+        <svg aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <div class="dlg-cover" data-dlg-cover></div>
+      <div class="dlg-body">
+        <p class="kicker" data-dlg-status></p>
+        <h2 class="dlg-title" id="dlg-title" data-dlg-title></h2>
+        <p class="dlg-tagline" data-dlg-tagline></p>
+        <div class="dlg-text" data-dlg-text></div>
+        <dl class="dlg-facts" data-dlg-facts></dl>
+        <div class="dlg-actions" data-dlg-actions></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Core first (defines window.JA), then one script per feature. Lenis = smooth scrolling. -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/sky.js" defer></script>
+  <script src="assets/js/camera.js" defer></script>
+  <script src="assets/js/shelf.js" defer></script>
+  <script src="assets/js/letter.js" defer></script>
+  <script src="assets/js/magic.js" defer></script>
+  <script src="assets/js/intro.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+/* ==========================================================================
+   sky.css (owner: sky agent). One fixed, living sky behind the whole page.
+
+   Back to front:
+     .sky         fixed, z -2. Six time-of-day gradients (cross-faded by sky.js),
+                  golden-hour sun, dusk aurora, and cloud sprites.
+     .sky-night   absolute, z -1. Night rising behind the footer; it scrolls with
+                  the footer so footer text always sits on dark sky.
+     .sky-stars   fixed, z -1. One canvas: moon, stars, shooting stars.
+
+   Contrast (checked numerically against every zone and every 25/50/75% blend):
+   below the header band, --ink stays >= 7:1 and --ink-2 >= 4.5:1. Twilight goes
+   deep only at the sides and at the bottom, where the opaque letter card sits.
+   ========================================================================== */
+
+.sky {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh; /* large viewport: no resize when phone toolbars slide */
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--sky-intensity);
+  contain: strict;
+}
+
+/* ---------- Time-of-day gradients ---------- */
+.sky-zone { position: absolute; inset: 0; opacity: 0; display: none; }
+.sky-zone--dawn { opacity: 1; display: block; } /* no-JS fallback: dawn only */
+
+.sky-zone--dawn {
+  background:
+    radial-gradient(72% 38% at 50% 104%, rgba(255,224,204,.8), rgba(255,224,204,0)),
+    radial-gradient(50% 34% at 4% 4%, rgba(182,164,222,.42), rgba(182,164,222,0)),
+    radial-gradient(46% 32% at 96% 10%, rgba(236,186,214,.48), rgba(236,186,214,0)),
+    linear-gradient(180deg, #C6B6DC 0%, #D7C4E1 12%, #E5CBDF 28%, #F2D3DA 46%, #F8DDD6 66%, #FBE6DC 84%, #FCEDE5 100%);
+}
+.sky-zone--golden {
+  background:
+    radial-gradient(76% 42% at 50% 108%, rgba(255,204,146,.75), rgba(255,204,146,0)),
+    radial-gradient(44% 30% at 2% 10%, rgba(228,170,190,.42), rgba(228,170,190,0)),
+    radial-gradient(40% 28% at 98% 6%, rgba(220,184,214,.4), rgba(220,184,214,0)),
+    linear-gradient(180deg, #E4BFCB 0%, #EDCBCC 12%, #F4D6CB 28%, #F9DFCA 48%, #FCE4C8 70%, #FDDFBC 88%, #FDD8B0 100%);
+}
+.sky-zone--rose {
+  background:
+    radial-gradient(44% 40% at 0% 40%, rgba(234,176,194,.38), rgba(234,176,194,0)),
+    radial-gradient(46% 34% at 100% 6%, rgba(204,178,222,.42), rgba(204,178,222,0)),
+    radial-gradient(70% 36% at 50% 106%, rgba(255,220,212,.7), rgba(255,220,212,0)),
+    linear-gradient(180deg, #DEB6C8 0%, #E8C2CD 12%, #F1CDD2 28%, #F6D7D7 48%, #F9E0DC 70%, #FBEAE4 100%);
+}
+.sky-zone--dusk {
+  background:
+    radial-gradient(44% 26% at 100% -2%, rgba(166,148,206,.32), rgba(166,148,206,0)),
+    radial-gradient(46% 34% at 0% 100%, rgba(234,180,206,.42), rgba(234,180,206,0)),
+    radial-gradient(70% 36% at 50% 104%, rgba(250,226,234,.55), rgba(250,226,234,0)),
+    linear-gradient(180deg, #BBACD6 0%, #D0C2E1 12%, #DBCBE5 28%, #E4D5EA 48%, #EBDBE8 70%, #F0DCE4 88%, #F2DDE2 100%);
+}
+/* Belt of Venus: pale lilac above, a pink band, the deep violet earth-shadow rising below */
+.sky-zone--twilight {
+  background:
+    radial-gradient(20% 44% at 0% 42%, rgba(124,100,170,.45), rgba(124,100,170,0)),
+    radial-gradient(20% 44% at 100% 36%, rgba(150,104,162,.4), rgba(150,104,162,0)),
+    linear-gradient(180deg, #B3A2D1 0%, #CDBEE0 10%, #D6C6E2 22%, #E2CFE5 38%, #EFD0DD 50%, #F1C7D4 59%, #D9B6D0 67%, #B29CC8 77%, #9482B9 89%, #7E6DAA 100%);
+}
+.sky-zone--night {
+  background:
+    radial-gradient(70% 40% at 50% 106%, rgba(140,90,132,.45), rgba(140,90,132,0)),
+    radial-gradient(52% 42% at 14% 0%, rgba(78,70,132,.5), rgba(78,70,132,0)),
+    linear-gradient(180deg, #3C3360 0%, #483B69 34%, #54406C 66%, #4B3964 100%);
+}
+
+/* ---------- Golden-hour sun (a glow, no disc) ---------- */
+.sky-sun {
+  position: absolute;
+  left: 5vw;
+  bottom: -18vh;
+  width: 90vw;
+  height: 54vh;
+  display: none;
+  opacity: 0;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255,247,230,.92) 0%, rgba(255,230,186,.62) 22%, rgba(255,212,164,.26) 52%, rgba(255,212,164,0) 100%);
+}
+
+/* ---------- Dusk / twilight aurora ribbons ---------- */
+.sky-aurora { position: absolute; inset: 0; display: none; opacity: 0; }
+.sky-aurora i {
+  position: absolute;
+  left: -20%;
+  top: var(--t);
+  width: 140%;
+  height: 24%;
+  background: linear-gradient(90deg, rgba(214,196,244,0) 8%, rgba(220,200,246,.6) 28%, rgba(255,214,236,.66) 50%, rgba(200,226,240,.48) 72%, rgba(200,226,240,0) 92%);
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 0%, rgba(0,0,0,.55) 45%, transparent 100%);
+  mask-image: radial-gradient(50% 50% at 50% 50%, #000 0%, rgba(0,0,0,.55) 45%, transparent 100%);
+  transform: rotate(var(--r));
+  animation: sky-aurora var(--dur) var(--ease-in-out) var(--delay, 0s) infinite alternate;
+  will-change: transform;
+}
+@keyframes sky-aurora {
+  from { transform: rotate(var(--r)) translate3d(-6%, 0, 0) skewX(-14deg) scaleY(.8); }
+  to   { transform: rotate(var(--r)) translate3d(6%, 3%, 0) skewX(10deg) scaleY(1.18); }
+}
+
+/* ---------- Clouds (sprites are painted once by sky.js) ---------- */
+.sky-clouds, .sky-cloudset { position: absolute; inset: 0; }
+.sky-cloud {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  will-change: transform, opacity;
+}
+.sky-cloud canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: sky-drift var(--dur) var(--ease-in-out) var(--delay, 0s) infinite alternate;
+}
+@keyframes sky-drift {
+  from { transform: translate3d(calc(var(--drift) * -1), 0, 0); }
+  to   { transform: translate3d(var(--drift), 0, 0); }
+}
+@media (max-width: 767px) { .sky-cloud { width: calc(var(--w) * 1.6); } }
+
+/* ---------- Night, rising behind the footer ---------- */
+.sky-night {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  z-index: -1;
+  display: none;
+  pointer-events: none;
+  --feather: 60vh;
+  background:
+    radial-gradient(70% 200px at 50% 100%, rgba(150,98,142,.32), rgba(150,98,142,0)),
+    linear-gradient(180deg, rgba(64,52,96,0) 0, rgba(64,52,96,.55) calc(var(--feather) * .55), #403460 var(--feather), #46385F 100%);
+}
+.sky-on .sky-night { display: block; }
+
+/* ---------- Moon, stars, shooting stars ---------- */
+.sky-stars {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.sky-stars canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- Footer at night (only once sky.js has placed the night) ----------
+   Measured on #403460..#4A3A66: text 9.4:1+, soft text 6:1+, bow 5.7:1+ */
+@media screen {
+  .sky-on .site-footer { color: #FBF2EE; border-top-color: rgba(255, 236, 240, .14); }
+  .sky-on .site-footer .footer-mark { color: #FFF6F2; }
+  .sky-on .site-footer .kicker { color: #D9C9DE; }
+  .sky-on .site-footer .kicker .dot { color: #EBB5C1; }
+  .sky-on .site-footer .footer-bow { color: #EBB5C1; }
+  .sky-on .site-footer .footer-nav a,
+  .sky-on .site-footer .icon-link { color: #FBF2EE; }
+  .sky-on .site-footer .fineprint { color: #D4C3DA; }
+  .sky-on .site-footer :focus-visible { outline-color: #F4C3CD; }
+  .sky-on .site-footer ::selection { background: #EBB5C1; color: #2E2226; }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+  .sky-on .site-footer .footer-nav a:hover { color: #F4C3CD; }
+  .sky-on .site-footer .icon-link:hover { color: #F4C3CD; background: rgba(255, 236, 240, .1); }
+}
+
+/* ---------- Reduced motion: palette still follows the scroll, nothing drifts ---------- */
+.reduce-motion .sky-cloud canvas,
+.reduce-motion .sky-aurora i { animation: none !important; }
+
+/* ---------- Lite tier (slow devices, data saver, ?lite): no big soft layers animating ---------- */
+.perf-lite .sky-cloud canvas,
+.perf-lite .sky-aurora i { animation: none !important; will-change: auto; }
+
+/* ---------- Print + forced colors: no sky ---------- */
+@media print {
+  .sky, .sky-night, .sky-stars { display: none !important; }
+}
+@media (forced-colors: active) {
+  .sky, .sky-night, .sky-stars { display: none !important; }
+}

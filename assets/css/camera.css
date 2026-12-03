@@ -1,0 +1,388 @@
+/* camera.css · the scroll camera (owner: camera agent)
+   The pinned, scrubbed layouts apply only with JS and motion on: html.js:not(.reduce-motion).
+   Without them (no JS, reduced motion) the hero and the era fall back to a calm static page.
+   camera.js writes the moving values (transform / opacity / small blurs) inline. */
+
+:root { --dive: 0; }
+
+/* ---------- Lenis (smooth scrolling) ---------- */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto !important; } /* styles.css asks for smooth; Lenis does the easing now */
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* While the hero is pinned the header stays clear, so the dive fills the whole frame */
+.cam-dive .site-header::before { opacity: 0; }
+
+
+/* ==========================================================================
+   1. The hero dive
+   ========================================================================== */
+
+/* Static: one calm screen tucked under the transparent header */
+.hero {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--announce-h));
+  margin-top: calc(-1 * (var(--header-h) + env(safe-area-inset-top)));
+  padding: calc(var(--header-h) + env(safe-area-inset-top)) var(--gutter) max(5svh, 40px);
+}
+.dive-words, .dive-wash { display: none; }
+
+/* Pinned: a tall track; the hero sticks for the whole dive.
+   The track starts at the very top of the page (under the announcement bar and header),
+   so the hero is pinned from the first pixel and nothing jumps when the bar scrolls away. */
+.js:not(.reduce-motion) .dive {
+  position: relative;
+  height: 270svh;
+  margin-top: calc(-1 * (var(--announce-h) + var(--header-h) + env(safe-area-inset-top)));
+}
+.js:not(.reduce-motion) .hero {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+  margin: 0;
+  overflow: clip;
+  /* content sits centered in the space below the bar + header, lifted a touch for optical balance */
+  padding: calc(var(--announce-h) + var(--header-h) + env(safe-area-inset-top)) var(--gutter) 5svh;
+}
+.js:not(.reduce-motion) .hero-content {
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* The three words, flown past one by one */
+.js:not(.reduce-motion) .dive-words {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--header-h) + env(safe-area-inset-top)) var(--gutter) 3svh;
+  pointer-events: none;
+}
+.dive-word {
+  grid-area: 1 / 1;
+  margin: 0;
+  max-width: 14ch;
+  font-family: var(--display-family);
+  font-style: var(--display-style);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-size: calc(clamp(3.4rem, min(13vw, 22svh), 9.75rem) * var(--display-scale));
+  line-height: .95;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  text-shadow: 0 2px 36px rgba(255, 246, 242, .75);
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity, filter;
+}
+.dive-word:nth-child(2) { color: var(--rosewood); }
+
+/* The cloud bank at the end of the dive. Soft gradients only (no filters), scaled on the GPU. */
+.js:not(.reduce-motion) .dive-wash {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dive-wash > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.dive-fog {
+  width: 64vmax;
+  height: 64vmax;
+  margin: -32vmax 0 0 -32vmax;
+  background: radial-gradient(closest-side,
+    rgba(255, 252, 250, .98) 0%,
+    rgba(255, 242, 244, .95) 32%,
+    rgba(250, 226, 234, .78) 58%,
+    rgba(236, 214, 234, .38) 80%,
+    rgba(232, 212, 234, 0) 100%);
+}
+.dive-halo {
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  background: radial-gradient(closest-side,
+    rgba(255, 246, 246, 0) 0%,
+    rgba(255, 246, 246, 0) 30%,
+    rgba(255, 243, 245, .9) 56%,
+    rgba(248, 226, 236, .95) 76%,
+    rgba(238, 216, 236, 0) 100%);
+}
+.dive-puff {
+  width: 38vmax;
+  height: 38vmax;
+  margin: -19vmax 0 0 -19vmax;
+  background: radial-gradient(closest-side,
+    rgba(255, 251, 249, .95) 0%,
+    rgba(253, 234, 238, .8) 42%,
+    rgba(244, 218, 232, .4) 70%,
+    rgba(240, 214, 232, 0) 100%);
+}
+.dive-puff:nth-child(even) {
+  background: radial-gradient(closest-side,
+    rgba(255, 249, 247, .92) 0%,
+    rgba(240, 226, 244, .74) 44%,
+    rgba(222, 208, 236, .36) 72%,
+    rgba(222, 208, 236, 0) 100%);
+}
+
+/* Short screens (landscape phones): tighten the hero so it fits the pinned frame */
+@media (max-height: 620px) {
+  .js:not(.reduce-motion) .hero .kicker { margin-bottom: .8rem; }
+  .js:not(.reduce-motion) .hero-title { font-size: calc(clamp(3.2rem, min(11.5vw, 17svh), 9rem) * var(--display-scale)); margin-bottom: .22em; }
+  .js:not(.reduce-motion) .hero-sub { font-size: 1.04rem; line-height: 1.5; margin-bottom: 1.3rem; }
+  .js:not(.reduce-motion) .hero-actions .btn { min-height: 46px; }
+}
+
+
+/* ==========================================================================
+   2. The era scene: 1934 → 1994
+   ========================================================================== */
+
+/* Static (reduced motion, short screens): two columns side by side, stacked on phones */
+.era-clock, .era-rail { display: none; }
+.era-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) clamp(48px, 7vw, 88px);
+  text-align: center;
+}
+.era { padding: clamp(28px, 4vw, 44px) clamp(16px, 4vw, 48px); }
+.era + .era { border-left: 1px solid var(--line-2); }
+.era-year {
+  font-family: var(--font-type);
+  font-size: clamp(3rem, 6vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: .04em;
+  color: var(--rosewood);
+  margin: 0 0 1rem;
+}
+.era-title {
+  font-family: var(--display-family);
+  font-style: var(--display-style);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-size: calc(clamp(2.5rem, 4.4vw, 3.4rem) * var(--display-scale));
+  line-height: 1;
+  margin: 0 0 .8rem;
+}
+.era-text {
+  font-style: italic;
+  font-size: clamp(1.06rem, 1.5vw, 1.18rem);
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 32ch;
+  margin: 0 auto;
+  text-wrap: balance;
+}
+@media (max-width: 767px) {
+  .era-cards { grid-template-columns: 1fr; max-width: 520px; }
+  .era + .era { border-left: 0; border-top: 1px solid var(--line-2); }
+}
+
+/* Pinned: a tall track with a sticky stage (only where the stage fits) */
+@media (min-height: 520px) {
+  .js:not(.reduce-motion) .era-scene { position: relative; height: 260svh; }
+  .js:not(.reduce-motion) .era-stage {
+    /* everything in the clock is sized from the moon's diameter */
+    --moon: clamp(228px, min(40svh, 68vw), 420px);
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 3.4svh, 40px);
+    /* bottom padding keeps the centered moon + story clear of the rail */
+    padding: calc(var(--header-h) + env(safe-area-inset-top) + 8px) var(--gutter) calc(var(--rail-b) + 44px);
+    text-align: center;
+    --rail-b: max(4svh, 22px);
+  }
+
+  /* the moon and the year.
+     Proportions (Special Elite: "1994" ≈ 2.36em wide, Courier fallback 2.4em):
+       year   font = 23.5% of the moon → about 59% of the diameter wide, centered a touch low
+       kicker 11.5–13.5px, at most ~58% of the diameter, sitting in the wide upper chord
+     so both stay well inside the disc from 375 to 1920 wide and on short screens. */
+  .js:not(.reduce-motion) .era-clock {
+    position: relative;
+    display: block;
+    width: var(--moon);
+    height: var(--moon);
+    flex: none;
+  }
+  .js:not(.reduce-motion) .era-clock::before { /* moonlight: a soft halo that slowly breathes */
+    content: "";
+    position: absolute;
+    inset: -46%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side,
+      rgba(255, 251, 248, .95) 0%,
+      rgba(255, 249, 246, .9) 50%,
+      rgba(255, 240, 241, .55) 57%,
+      rgba(252, 232, 238, .26) 70%,
+      rgba(248, 226, 236, .08) 85%,
+      rgba(248, 226, 236, 0) 100%);
+    animation: era-glow 7s var(--ease-in-out) infinite alternate;
+    will-change: transform, opacity;
+    pointer-events: none;
+  }
+  @keyframes era-glow { from { opacity: .78; transform: scale(.97); } to { opacity: 1; transform: scale(1.03); } }
+  .js:not(.reduce-motion) .era-moon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .era-moon-surface { opacity: .9; }
+  .era-mare { fill: url(#eraMare); }
+  .era-crater { fill: rgba(150, 126, 160, .2); }
+  .era-moon-shadow { fill: rgba(190, 172, 206, .8); }
+  .era-place { /* baseline sits 4.5% of the moon above the year's digits (font ascent .7em, descent .3em) */
+    position: absolute;
+    left: 50%;
+    bottom: calc(50% + var(--moon) * .085 - .3em);
+    margin: 0;
+    translate: -50% 0;
+    white-space: nowrap;
+    font-family: var(--font-type);
+    font-size: clamp(11.5px, calc(var(--moon) * .042), 13.5px);
+    line-height: 1;
+    letter-spacing: .16em;
+    text-indent: .16em;
+    text-transform: uppercase;
+    color: var(--rosewood);
+  }
+  .era-count { /* digit ink sits .152em above the line box center; land it 4.5% of the moon below center */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    translate: -50% calc(-50% + .152em + var(--moon) * .045);
+    white-space: nowrap;
+    font-family: var(--font-type);
+    font-size: calc(var(--moon) * .235);
+    line-height: 1;
+    letter-spacing: .02em;
+    text-indent: .02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    text-shadow: 0 1px 18px rgba(255, 250, 247, .85);
+  }
+
+  /* the two stories share one spot; camera.js swaps them through depth */
+  .js:not(.reduce-motion) .era-cards {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    width: min(100%, 560px);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .js:not(.reduce-motion) .era {
+    grid-area: 1 / 1;
+    padding: 0;
+    border: 0;
+    will-change: transform, opacity, filter;
+  }
+  .js:not(.reduce-motion) .era[data-era-item="1994"] { opacity: 0; }
+  .js:not(.reduce-motion) .era-year { /* the big counter shows the year; keep it for screen readers */
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .js:not(.reduce-motion) .era-title { font-size: calc(clamp(2.6rem, 4.6vw, 3.6rem) * var(--display-scale)); margin-bottom: .6rem; }
+  .js:not(.reduce-motion) .era-title::before { /* a couture hairline over each title */
+    content: "";
+    display: block;
+    width: 40px;
+    height: 1px;
+    margin: 0 auto 1.1rem;
+    background: var(--rosewood);
+    opacity: .55;
+  }
+
+  /* the rail: 1934 ─────☾───── 1994 */
+  .js:not(.reduce-motion) .era-rail {
+    position: absolute;
+    left: 50%;
+    bottom: var(--rail-b);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: min(100% - var(--gutter) * 2, 520px);
+    translate: -50% 0;
+  }
+  .era-rail-end {
+    font-family: var(--font-type);
+    font-size: .78rem;
+    letter-spacing: .16em;
+    color: var(--ink-3);
+    transition: color .5s var(--ease-out);
+  }
+  .era-rail-end.is-here { color: var(--rosewood); }
+  .era-rail-track { position: relative; flex: 1; height: 1px; background: var(--line-2); }
+  .era-rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--rosewood);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .era-rail-moon {
+    position: absolute;
+    left: -8px;
+    top: -8px;
+    width: 16px;
+    height: 16px;
+    color: var(--rosewood);
+    filter: drop-shadow(0 0 6px rgba(255, 240, 236, .95));
+    will-change: transform;
+  }
+}
+
+/* Short-but-allowed stages (520–680px tall): tighten the type a little */
+@media (min-height: 520px) and (max-height: 680px) {
+  .js:not(.reduce-motion) .era-title { font-size: calc(clamp(2.3rem, 4vw, 3rem) * var(--display-scale)); }
+  .js:not(.reduce-motion) .era-title::before { margin-bottom: .8rem; }
+  .js:not(.reduce-motion) .era-text { font-size: 1.04rem; line-height: 1.5; }
+}
+
+
+/* ==========================================================================
+   3. Reduced motion: nothing pinned, nothing scrubbed
+   ========================================================================== */
+.reduce-motion .hero-content,
+.reduce-motion .era { transform: none !important; opacity: 1 !important; visibility: visible !important; filter: none !important; }
+.reduce-motion .section .container { transform: none !important; }
+
+
+/* ==========================================================================
+   4. Lite performance (html.perf-lite): transform + opacity only
+   ========================================================================== */
+.js.perf-lite:not(.reduce-motion) .era-clock::before { animation: none; }
+.perf-lite .era-moon-shadow { filter: none; fill: rgba(190, 172, 206, .7); } /* no SVG blur; a lighter shade reads softer */
+.js.perf-lite:not(.reduce-motion) .dive-word,
+.js.perf-lite:not(.reduce-motion) .era { will-change: transform, opacity; }
+.perf-lite .dive-puff, .perf-lite .dive-halo { display: none; }

@@ -1,0 +1,337 @@
+/* intro.css: owned by the intro agent.
+   First-visit intro: a glow, a sparkle ignites, her name writes itself in ink,
+   then we fly forward through a soft cloud into the hero.
+   Hidden completely unless <html> has .intro-on (set before paint by the head script). */
+
+.intro { display: none; }
+
+.intro-on .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 85; /* above header (30) and menu, below the paper grain (90) so it shares the texture */
+  overflow: hidden;
+  contain: strict;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  --exit: .85s;
+}
+/* While dissolving, never catch a click meant for the hero underneath */
+.intro.is-leaving { pointer-events: none; }
+
+/* ---------- Veil: the pale sky we start inside ---------- */
+.intro-veil {
+  position: absolute;
+  inset: -4%;
+  background:
+    radial-gradient(60% 46% at 16% 10%, rgba(203, 188, 216, .62), transparent 72%),
+    radial-gradient(56% 44% at 88% 16%, rgba(235, 211, 205, .78), transparent 72%),
+    radial-gradient(80% 52% at 50% 104%, rgba(242, 207, 192, .62), transparent 72%),
+    linear-gradient(180deg, #EEE4F1 0%, #F7E9EC 48%, #FBF1EC 100%);
+  will-change: opacity, transform;
+}
+.intro-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(92vmin, 760px);
+  aspect-ratio: 1;
+  margin: calc(min(92vmin, 760px) / -2) 0 0 calc(min(92vmin, 760px) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255, 252, 250, .98) 0%,
+    rgba(252, 236, 236, .82) 24%,
+    rgba(244, 226, 236, .42) 46%,
+    rgba(244, 226, 236, 0) 70%);
+  /* plays from first paint, no JS needed */
+  animation: intro-glow-in 1.3s var(--ease-out) both, intro-breathe 3.2s var(--ease-in-out) 1.3s infinite alternate;
+}
+@keyframes intro-glow-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes intro-breathe { from { scale: 1; } to { scale: 1.06; } }
+
+/* ---------- Cloud puffs around the edges (we fly through them on exit) ---------- */
+.intro-clouds { position: absolute; inset: 0; }
+.intro-clouds i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 46%,
+    rgba(255, 255, 255, .95) 0%,
+    rgba(255, 246, 246, .78) 30%,
+    rgba(246, 226, 236, .38) 50%,
+    rgba(246, 226, 236, 0) 68%);
+  opacity: var(--o, .7);
+  will-change: transform, opacity;
+  animation: intro-puff 5s var(--ease-in-out) var(--d, 0s) infinite alternate;
+}
+@keyframes intro-puff { from { scale: .96; } to { scale: 1.05; } }
+
+/* ---------- The mark: sparkle, name, tagline ---------- */
+.intro-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 16px;
+}
+.intro-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  will-change: transform, opacity, filter;
+}
+
+.intro-spark {
+  position: relative;
+  width: clamp(34px, 4.4vw, 46px);
+  height: clamp(34px, 4.4vw, 46px);
+  margin-bottom: clamp(12px, 2.2vh, 22px);
+  color: var(--rosewood);
+  translate: 0 var(--rise, 0px);
+}
+.intro-spark svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  scale: 0;
+  opacity: 0;
+  filter: drop-shadow(0 0 10px rgba(255, 214, 226, .95)) drop-shadow(0 0 2px rgba(255, 255, 255, .9));
+}
+.intro-halo {
+  position: absolute;
+  inset: -170%;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 228, 236, .85) 18%,
+    rgba(226, 200, 228, .4) 38%,
+    rgba(226, 200, 228, 0) 66%);
+  opacity: 0;
+  scale: .2;
+}
+.intro-rays { position: absolute; inset: 0; }
+.intro-rays::before,
+.intro-rays::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+}
+.intro-rays::before { /* horizontal flare */
+  width: min(70vw, 420px);
+  height: 1px;
+  margin: -.5px 0 0 calc(min(70vw, 420px) / -2);
+  background: linear-gradient(90deg, transparent, rgba(154, 70, 82, .55) 42%, rgba(255, 255, 255, .95) 50%, rgba(154, 70, 82, .55) 58%, transparent);
+  scale: 0 1;
+}
+.intro-rays::after { /* vertical flare */
+  width: 1px;
+  height: min(40vh, 240px);
+  margin: calc(min(40vh, 240px) / -2) 0 0 -.5px;
+  background: linear-gradient(180deg, transparent, rgba(154, 70, 82, .45) 40%, rgba(255, 255, 255, .95) 50%, rgba(154, 70, 82, .45) 60%, transparent);
+  scale: 1 0;
+}
+
+.intro-name {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: clamp(3.6rem, 11.5vw, 7.6rem);
+  line-height: 1;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  white-space: nowrap;
+  text-shadow: 0 2px 30px rgba(255, 244, 240, .8);
+}
+.intro-ink {
+  display: inline-block;
+  padding: .12em .16em;
+  margin: -.12em -.16em;
+  clip-path: inset(-.3em 100% -.4em 0);
+}
+/* the pen: a glowing nib that rides the edge of the ink */
+.intro-pen {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-pen i {
+  position: absolute;
+  right: 0;
+  top: 56%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px -4.5px 0 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 2px #fff, 0 0 14px 5px rgba(240, 170, 190, .9), 0 0 34px 14px rgba(214, 186, 226, .65);
+}
+.intro-pen svg {
+  position: absolute;
+  right: -11px;
+  top: calc(56% - 30px);
+  width: 22px;
+  height: 22px;
+  color: var(--rosewood-2);
+  filter: drop-shadow(0 0 6px rgba(255, 214, 226, .95));
+}
+
+.intro-line {
+  margin: clamp(16px, 2.6vh, 26px) 0 0;
+  font-family: var(--font-type);
+  font-size: clamp(.82rem, 1.3vw, 1rem);
+  line-height: 1.4;
+  --track: .34em;
+  letter-spacing: var(--track);
+  text-indent: var(--track);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+  opacity: 0;
+}
+.intro-line span { color: var(--rosewood); margin: 0 .2em; }
+@media (max-width: 599px) {
+  .intro-line { --track: .22em; }
+  .intro-line span { margin: 0 .05em; }
+}
+
+/* tiny stars that twinkle around the mark */
+.intro-specks { position: absolute; inset: 0; will-change: transform, opacity; }
+.intro-specks svg {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  color: var(--c, var(--rose));
+  opacity: 0;
+  scale: 0;
+}
+
+/* ---------- Timeline (JS adds .is-playing once fonts are ready) ---------- */
+.intro.is-playing .intro-spark svg {
+  animation:
+    intro-ignite .8s cubic-bezier(.18, 1.5, .4, 1) .04s both,
+    intro-twinkle 2.4s var(--ease-in-out) .9s infinite;
+}
+@keyframes intro-ignite {
+  0% { scale: 0; rotate: -180deg; opacity: 0; }
+  35% { opacity: 1; }
+  100% { scale: 1; rotate: 0deg; opacity: 1; }
+}
+@keyframes intro-twinkle { 0%, 100% { scale: 1; } 50% { scale: .86; } }
+
+.intro.is-playing .intro-halo { animation: intro-halo 1s var(--ease-out) .08s both; }
+@keyframes intro-halo {
+  0% { opacity: 0; scale: .2; }
+  25% { opacity: 1; }
+  100% { opacity: 0; scale: 1.25; }
+}
+.intro.is-playing .intro-rays::before { animation: intro-ray-x .95s var(--ease-out) .12s both; }
+.intro.is-playing .intro-rays::after { animation: intro-ray-y .85s var(--ease-out) .16s both; }
+@keyframes intro-ray-x { 0% { opacity: 0; scale: 0 1; } 30% { opacity: 1; } 100% { opacity: 0; scale: 1 1; } }
+@keyframes intro-ray-y { 0% { opacity: 0; scale: 1 0; } 30% { opacity: .9; } 100% { opacity: 0; scale: 1 1; } }
+
+/* sparkle ignites where the name will be, then rises to crown it */
+.intro.is-playing .intro-spark { animation: intro-rise .75s var(--ease-in-out) .45s both; }
+@keyframes intro-rise { from { translate: 0 var(--rise, 0px); } to { translate: 0 0; } }
+
+.intro.is-playing .intro-ink { animation: intro-write .95s var(--ease-in-out) .5s forwards; }
+@keyframes intro-write { to { clip-path: inset(-.3em -.3em -.4em 0); } }
+.intro.is-playing .intro-pen { animation: intro-pen .95s var(--ease-in-out) .5s forwards; }
+@keyframes intro-pen {
+  0% { transform: translateX(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translateX(0); opacity: 0; }
+}
+
+.intro.is-playing .intro-line { animation: intro-line .8s var(--ease-out) 1.02s both; }
+@keyframes intro-line {
+  from { opacity: 0; transform: translateY(8px); filter: blur(3px); letter-spacing: calc(var(--track) + .18em); text-indent: calc(var(--track) + .18em); }
+  to { opacity: 1; transform: none; filter: blur(0); letter-spacing: var(--track); text-indent: var(--track); }
+}
+
+.intro.is-playing .intro-specks svg { animation: intro-speck 2.2s var(--ease-in-out) var(--d) infinite; }
+@keyframes intro-speck {
+  0%, 100% { opacity: 0; scale: 0; rotate: 0deg; }
+  45% { opacity: var(--o, .8); scale: 1; rotate: 45deg; }
+}
+
+/* ---------- Exit: fly forward through the cloud ---------- */
+.intro.is-leaving .intro-mark {
+  animation:
+    intro-zoom calc(var(--exit) * .8) cubic-bezier(.5, 0, .75, .25) forwards,
+    intro-vanish calc(var(--exit) * .5) cubic-bezier(.3, 0, .5, 1) forwards;
+}
+@keyframes intro-zoom { to { transform: scale(1.6); filter: blur(12px); } }
+@keyframes intro-vanish { to { opacity: 0; } }
+
+.intro.is-leaving .intro-specks { animation: intro-specks-out calc(var(--exit) * .8) cubic-bezier(.5, 0, .75, .25) forwards; }
+@keyframes intro-specks-out { to { transform: scale(2); opacity: 0; } }
+
+.intro.is-leaving .intro-clouds i {
+  animation:
+    intro-puff 5s var(--ease-in-out) var(--d, 0s) infinite alternate,
+    intro-puff-out var(--exit) cubic-bezier(.45, 0, .2, 1) forwards;
+}
+@keyframes intro-puff-out {
+  0% { transform: none; opacity: var(--o, .7); }
+  35% { opacity: calc(var(--o, .7) + .25); }
+  100% { transform: translate(var(--dx), var(--dy)) scale(2.4); opacity: 0; }
+}
+
+.intro.is-leaving .intro-veil { animation: intro-veil-out calc(var(--exit) * .85) cubic-bezier(.4, 0, .2, 1) calc(var(--exit) * .15) forwards; }
+@keyframes intro-veil-out { to { opacity: 0; transform: scale(1.12); } }
+
+/* the moment you pass through: a soft white haze swells and clears */
+.intro-haze {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120vmax;
+  aspect-ratio: 1;
+  margin: -60vmax 0 0 -60vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255, 252, 250, .95) 0%,
+    rgba(255, 240, 242, .7) 30%,
+    rgba(255, 240, 242, 0) 62%);
+  opacity: 0;
+  transform: scale(.25);
+}
+.intro.is-leaving .intro-haze { animation: intro-haze var(--exit) cubic-bezier(.3, 0, .3, 1) forwards; }
+@keyframes intro-haze {
+  0% { opacity: 0; transform: scale(.25); }
+  40% { opacity: .9; }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+
+/* The hero starts its entrance while the cloud clears (beats styles.css's pause) */
+html.intro-on.intro-leaving .hero-in,
+html.intro-on.intro-leaving .hero .ink-write { animation-play-state: running; }
+
+/* ---------- Reduced motion (only reached when ?intro forces it) ---------- */
+.reduce-motion .intro *,
+.reduce-motion .intro *::before,
+.reduce-motion .intro *::after { animation: none !important; }
+.reduce-motion .intro .intro-spark { translate: none; }
+.reduce-motion .intro .intro-spark svg { scale: 1; opacity: 1; }
+.reduce-motion .intro .intro-ink { clip-path: none; }
+.reduce-motion .intro .intro-line { opacity: 1; }
+.reduce-motion .intro .intro-pen,
+.reduce-motion .intro .intro-specks,
+.reduce-motion .intro .intro-haze { display: none; }
+.reduce-motion .intro.is-leaving { animation: intro-fade .4s linear forwards; }
+@keyframes intro-fade { to { opacity: 0; } }

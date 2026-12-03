@@ -1,0 +1,8 @@
+# Source files from Jeniffer (originals stay local; web-sized copies live in assets/img)
+IMG_1675.PNG
+Mood Board.html
+
+# OS / editor
+.DS_Store
+.claude/settings.local.json
+__pycache__/

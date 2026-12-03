@@ -1,0 +1,276 @@
+/* letter.css: owned by the letter agent.
+   The newsletter card arrives folded like real mail (an airmail envelope with a wax seal on the fold),
+   then unfolds in 3D when it scrolls into view. Everything here only applies once letter.js adds .lf,
+   so without JS the card is simply open. */
+
+.letters .letter.lf { isolation: isolate; }
+
+/* ---------- Folded: paper flaps over the top and bottom halves ---------- */
+.letter.lf-folded,
+.letter.lf-opening { perspective: var(--lf-persp, 1800px); }
+
+.lf-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  z-index: 3;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.lf-flap--top { top: 0; transform-origin: 50% 0; z-index: 4; }
+.lf-flap--bottom { bottom: 0; transform-origin: 50% 100%; }
+.lf-folded .lf-flap { cursor: pointer; transition: transform .7s var(--ease-out); }
+.lf-opening .lf-flap { pointer-events: none; }
+
+.lf-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.lf-face::after { /* light falloff as the paper turns */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #5A2834;
+  opacity: 0;
+  pointer-events: none;
+}
+.lf-face--front {
+  border: 6px solid transparent;
+  border-image: repeating-linear-gradient(-45deg, rgba(180, 96, 108, .55) 0 12px, transparent 12px 20px, rgba(168, 148, 182, .55) 20px 32px, transparent 32px 40px) 6;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .55), transparent 62%),
+    repeating-linear-gradient(112deg, rgba(150, 100, 112, .022) 0 1px, transparent 1px 4px),
+    #FCF2EC;
+}
+.lf-flap--top .lf-face--front { border-bottom-width: 0; box-shadow: inset 0 -1px 0 rgba(120, 60, 80, .12); }
+.lf-flap--bottom .lf-face--front {
+  border-top-width: 0;
+  background:
+    linear-gradient(180deg, rgba(110, 50, 64, .11), rgba(110, 50, 64, 0) 22px),
+    repeating-linear-gradient(112deg, rgba(150, 100, 112, .022) 0 1px, transparent 1px 4px),
+    #FBEFE9;
+}
+.lf-face--back {
+  transform: rotateX(180deg);
+  background: linear-gradient(180deg, rgba(120, 60, 80, .1), rgba(120, 60, 80, 0) 34%), var(--card);
+}
+.lf-flap--top .lf-face--back { background: linear-gradient(0deg, rgba(120, 60, 80, .1), rgba(120, 60, 80, 0) 34%), var(--card); }
+
+/* the envelope flap: a soft triangle pointing at the seal */
+.lf-vee { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lf-vee path {
+  fill: rgba(255, 255, 255, .42);
+  stroke: rgba(154, 70, 82, .2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* postage stamp with perforated edges, and a postmark */
+.lf-stamp {
+  position: absolute;
+  top: clamp(18px, 3vw, 30px);
+  right: clamp(18px, 3vw, 30px);
+  width: clamp(46px, 6vw, 58px);
+  aspect-ratio: 5 / 6;
+  display: grid;
+  place-items: center;
+  rotate: 4deg;
+  background:
+    radial-gradient(circle at 70% 26%, rgba(255, 255, 255, .7) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 26% 64%, rgba(255, 255, 255, .6) 0 .8px, transparent 1.4px),
+    linear-gradient(180deg, #C6B6D8 0%, #E3C2D0 58%, #F3D5C8 100%);
+  -webkit-mask:
+    radial-gradient(circle 2.4px at 3px 3px, #0000 96%, #000) -3px -3px / 6px 6px,
+    linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
+  mask:
+    radial-gradient(circle 2.4px at 3px 3px, #0000 96%, #000) -3px -3px / 6px 6px,
+    linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
+}
+.lf-stamp::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(255, 255, 255, .7); }
+.lf-stamp svg { width: 44%; height: 44%; color: #FFF9F5; }
+.lf-postmark {
+  position: absolute;
+  top: clamp(34px, 5vw, 50px);
+  right: clamp(40px, 6.4vw, 60px);
+  width: clamp(92px, 12vw, 122px);
+  height: auto;
+  rotate: -9deg;
+  fill: none;
+  stroke: rgba(92, 73, 80, .34);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.lf-to,
+.lf-from,
+.lf-via { position: absolute; left: 0; right: 0; margin: 0; text-align: center; }
+.lf-to {
+  top: 36%;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: clamp(2.7rem, 6vw, 3.7rem);
+  line-height: 1;
+  color: var(--rosewood);
+  rotate: -3deg;
+}
+.lf-to span { font-size: .5em; font-weight: 600; color: var(--ink-3); }
+.lf-swash {
+  display: block;
+  width: clamp(110px, 14vw, 150px);
+  height: auto;
+  margin: .1em auto 0;
+  translate: .7em 0;
+  fill: none;
+  stroke: var(--rosewood-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: .7;
+}
+.lf-from {
+  top: 26%;
+  padding: 0 16px;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  line-height: 1.1;
+  color: var(--ink-2);
+  rotate: -1.5deg;
+}
+.lf-from span { color: var(--ink-3); font-size: .78em; }
+.lf-via { bottom: clamp(26px, 9%, 56px); }
+.lf-via span {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 .95rem 0 1.17rem; /* extra left pad balances the trailing letter-space */
+  border: 1px solid rgba(154, 70, 82, .5);
+  font-family: var(--font-type);
+  font-size: .78rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--rosewood);
+}
+
+/* the seal sits on the fold while folded */
+.letters .letter.lf .letter-seal { z-index: 6; animation: none; }
+.letter.lf-folded .letter-seal { transform: translateY(var(--lf-fold, 0px)); }
+.lf-crack { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; }
+.lf-crack path {
+  fill: none;
+  stroke: rgba(255, 234, 238, .95);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.letter.lf-folded > .lf-c { opacity: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .lf-folded .lf-flap--top:hover { transform: rotateX(7deg); }
+  .lf-folded .lf-flap--bottom:hover { transform: rotateX(-5deg); }
+}
+
+/* ---------- Opening (times scale with --lf-t; focus opens at .4x) ---------- */
+.letters .letter.lf-opening .letter-seal { animation: lf-seal-free calc(1.5s * var(--lf-t, 1)) linear both; }
+@keyframes lf-seal-free {
+  0% { transform: translateY(var(--lf-fold)); filter: drop-shadow(0 0 0 rgba(90, 30, 44, 0)); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  16% { transform: translateY(calc(var(--lf-fold) - 12px)) scale(1.16) rotate(-9deg); filter: drop-shadow(0 16px 14px rgba(90, 30, 44, .32)); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  27% { transform: translateY(calc(var(--lf-fold) - 16px)) scale(1.14) rotate(7deg); animation-timing-function: cubic-bezier(.55, 0, .3, 1); }
+  80% { transform: translateY(-10px) scale(1.07) rotate(-3deg); filter: drop-shadow(0 16px 14px rgba(90, 30, 44, .28)); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+  90% { transform: translateY(2px) scale(.95) rotate(0deg); filter: drop-shadow(0 2px 3px rgba(90, 30, 44, .2)); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  100% { transform: none; filter: drop-shadow(0 0 0 rgba(90, 30, 44, 0)); }
+}
+.letter.lf-opening .lf-crack { animation: lf-crack-fade calc(1.5s * var(--lf-t, 1)) linear both; }
+.letter.lf-opening .lf-crack path { animation: lf-crack-draw calc(.24s * var(--lf-t, 1)) var(--ease-out) calc(.2s * var(--lf-t, 1)) both; }
+@keyframes lf-crack-fade { 0%, 14% { opacity: 0; } 18%, 46% { opacity: 1; } 78%, 100% { opacity: 0; } }
+@keyframes lf-crack-draw { to { stroke-dashoffset: 0; } }
+
+.letter.lf-opening .lf-flap--top {
+  animation: lf-open-top calc(1.02s * var(--lf-t, 1)) cubic-bezier(.6, 0, .25, 1) calc(.26s * var(--lf-t, 1)) both;
+}
+.letter.lf-opening .lf-flap--bottom {
+  animation: lf-open-bottom calc(1.02s * var(--lf-t, 1)) cubic-bezier(.6, 0, .25, 1) calc(.38s * var(--lf-t, 1)) both;
+}
+@keyframes lf-open-top { from { transform: rotateX(0deg); } to { transform: rotateX(178deg); } }
+@keyframes lf-open-bottom { from { transform: rotateX(0deg); } to { transform: rotateX(-178deg); } }
+
+/* faces fade as the flaps settle (opacity on the faces, so the flaps stay truly 3D) */
+.letter.lf-opening .lf-flap--top .lf-face { animation: lf-face-out calc(1.02s * var(--lf-t, 1)) linear calc(.26s * var(--lf-t, 1)) both; }
+.letter.lf-opening .lf-flap--bottom .lf-face { animation: lf-face-out calc(1.02s * var(--lf-t, 1)) linear calc(.38s * var(--lf-t, 1)) both; }
+@keyframes lf-face-out { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
+.letter.lf-opening .lf-flap--top .lf-face--front::after,
+.letter.lf-opening .lf-flap--bottom .lf-face--front::after { animation: lf-shade-front calc(1.02s * var(--lf-t, 1)) linear calc(.3s * var(--lf-t, 1)) both; }
+.letter.lf-opening .lf-flap--top .lf-face--back::after,
+.letter.lf-opening .lf-flap--bottom .lf-face--back::after { animation: lf-shade-back calc(1.02s * var(--lf-t, 1)) linear calc(.3s * var(--lf-t, 1)) both; }
+@keyframes lf-shade-front { 0% { opacity: 0; } 45% { opacity: .2; } 100% { opacity: .2; } }
+@keyframes lf-shade-back { 0%, 40% { opacity: .22; } 100% { opacity: 0; } }
+
+/* the letter inside materializes */
+.letter.lf-opening > .lf-c {
+  animation: lf-appear calc(.85s * var(--lf-t, 1)) var(--ease-out) calc((.72s + var(--lf-i, 0) * .08s) * var(--lf-t, 1)) both;
+}
+.letter.lf-opening > .lf-c:nth-child(-n + 4) { animation-name: lf-appear-soft; }
+@keyframes lf-appear { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes lf-appear-soft { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+/* ---------- Open: a little ongoing life ---------- */
+.letters .letter.lf-open.lf-live .letter-seal { animation: lf-rock 7s var(--ease-in-out) 1.5s infinite; }
+@keyframes lf-rock {
+  0%, 15%, 100% { rotate: 0deg; }
+  3% { rotate: -7deg; }
+  6.5% { rotate: 5deg; }
+  10% { rotate: -2.5deg; }
+  13% { rotate: 1deg; }
+}
+.letters .letter.lf-open .letter-seal { transition: scale .55s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .letters .letter.lf-open .letter-seal:hover { scale: 1.08; }
+}
+
+/* airmail stripes: a soft glint runs around the edge now and then */
+.lf-shimmer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 6px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.lf-shimmer i {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -34%;
+  width: 34%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 246, 248, .95) 50%, rgba(255, 255, 255, 0));
+  transform: skewX(-24deg);
+  opacity: 0;
+}
+.letter.lf-open.lf-live .lf-shimmer i { animation: lf-glint 8s var(--ease-in-out) 2.2s infinite; }
+@keyframes lf-glint {
+  0% { transform: skewX(-24deg) translateX(0); opacity: 0; }
+  4% { opacity: 1; }
+  34% { opacity: 1; }
+  38%, 100% { transform: skewX(-24deg) translateX(420%); opacity: 0; }
+}
+
+/* ---------- Sparkle bursts (Subscribe, and the seal breaking) ---------- */
+.lf-burst { position: fixed; z-index: 95; width: 0; height: 0; pointer-events: none; }
+.lf-burst > * { position: absolute; left: 0; top: 0; }
+.lf-burst svg { max-width: none; overflow: visible; filter: drop-shadow(0 0 4px rgba(255, 220, 230, .9)); }
+.lf-burst .lf-ring { border-radius: 50%; border: 1px solid rgba(180, 96, 108, .45); box-shadow: 0 0 18px rgba(255, 214, 226, .8), inset 0 0 14px rgba(255, 214, 226, .6); }
+.lf-burst .lf-chip { border-radius: 46% 54% 40% 60%; background: radial-gradient(circle at 35% 30%, #C9707D, #8A3644); }
+
+/* ---------- Reduced motion ---------- */
+.reduce-motion .letter.lf .letter-seal,
+.reduce-motion .lf-shimmer i { animation: none !important; }
+.reduce-motion .lf-shimmer { display: none; }
