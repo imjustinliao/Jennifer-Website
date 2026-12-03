@@ -397,38 +397,48 @@
     </section>
 
     <!-- ============ ABOUT ============ -->
+    <!-- ABOUT:START (owner: camera agent). Pinned bio scene: close-up, pull back, then one line per scroll step. -->
     <section class="section about" id="about" aria-labelledby="about-title" data-sky="rose">
-      <div class="container about-grid">
-        <figure class="portrait reveal" data-portrait>
-          <div class="arch-outline" aria-hidden="true"></div>
-          <div class="arch">
-            <picture>
-              <source type="image/webp" srcset="assets/img/jeniffer-600.webp 600w, assets/img/jeniffer-820.webp 820w" sizes="(min-width: 960px) 440px, (min-width: 600px) 60vw, 82vw" />
-              <img src="assets/img/jeniffer-600.jpg" srcset="assets/img/jeniffer-600.jpg 600w, assets/img/jeniffer-820.jpg 820w" sizes="(min-width: 960px) 440px, (min-width: 600px) 60vw, 82vw" width="820" height="1025" loading="lazy" decoding="async" alt="Jeniffer Arvayo smiling, in a brown top against a soft grey backdrop" />
-            </picture>
+      <div class="about-scene" data-bio>
+        <div class="about-stage" data-bio-stage>
+          <div class="about-vignette" aria-hidden="true"></div>
+          <div class="container about-grid">
+            <figure class="portrait" data-bio-portrait>
+              <div class="arch-outline" aria-hidden="true"></div>
+              <div class="arch">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/jeniffer-600.webp 600w, assets/img/jeniffer-820.webp 820w" sizes="(min-width: 960px) 440px, (min-width: 600px) 60vw, 82vw" />
+                  <img src="assets/img/jeniffer-600.jpg" srcset="assets/img/jeniffer-600.jpg 600w, assets/img/jeniffer-820.jpg 820w" sizes="(min-width: 960px) 440px, (min-width: 600px) 60vw, 82vw" width="820" height="1025" loading="lazy" decoding="async" alt="Jeniffer Arvayo smiling, in a brown top against a soft grey backdrop" />
+                </picture>
+              </div>
+              <svg class="portrait-spark ps-1" aria-hidden="true"><use href="#i-sparkle"/></svg>
+              <svg class="portrait-spark ps-2" aria-hidden="true"><use href="#i-sparkle"/></svg>
+              <svg class="portrait-spark ps-3" aria-hidden="true"><use href="#i-sparkle"/></svg>
+            </figure>
+
+            <!-- data-bio-step: which scroll beat brings each line in (camera.js) -->
+            <div class="about-copy">
+              <div class="about-flow">
+                <p class="kicker" data-bio-step="1">About the Author</p>
+                <h2 class="section-title" id="about-title" data-bio-step="1">Hi, I&rsquo;m Jeniffer</h2>
+                <p class="lead" data-bio-step="2">I&rsquo;m an indie author writing romance, magic, and mystery.</p>
+                <p data-bio-step="3">My book <em>Framed by Fate</em> is set in Vince, Wisconsin, in 1994, and my mini novella <em>Serene</em> is coming in January.</p>
+                <p data-bio-step="4">Find me on Instagram <a class="link" href="https://www.instagram.com/jenifferarvayowrites/" target="_blank" rel="noopener">@jenifferarvayowrites</a> and in my newsletter, <a class="link" href="#letters">Letters from Vince</a>.</p>
+
+                <dl class="facts" data-bio-step="5">
+                  <div><dt>Writes</dt><dd>Romance · Magic · Mystery</dd></div>
+                  <div><dt>Home, in fiction</dt><dd>Vince, Wisconsin</dd></div>
+                  <div><dt>On the desk</dt><dd><em>Framed by Fate</em>, Draft 2</dd></div>
+                </dl>
+
+                <p class="signature" data-bio-step="6" aria-label="xo, Jeniffer"><span class="ink-write" data-wobble>xo, Jeniffer</span></p>
+              </div>
+            </div>
           </div>
-          <svg class="portrait-spark ps-1" aria-hidden="true"><use href="#i-sparkle"/></svg>
-          <svg class="portrait-spark ps-2" aria-hidden="true"><use href="#i-sparkle"/></svg>
-          <svg class="portrait-spark ps-3" aria-hidden="true"><use href="#i-sparkle"/></svg>
-        </figure>
-
-        <div class="about-copy">
-          <p class="kicker reveal">About the Author</p>
-          <h2 class="section-title reveal" id="about-title" data-split>Hi, I&rsquo;m Jeniffer</h2>
-          <p class="lead reveal" data-split>I&rsquo;m an indie author writing romance, magic, and mystery.</p>
-          <p class="reveal">My book <em>Framed by Fate</em> is set in Vince, Wisconsin, in 1994, and my mini novella <em>Serene</em> is coming in January.</p>
-          <p class="reveal">Find me on Instagram <a class="link" href="https://www.instagram.com/jenifferarvayowrites/" target="_blank" rel="noopener">@jenifferarvayowrites</a> and in my newsletter, <a class="link" href="#letters">Letters from Vince</a>.</p>
-
-          <dl class="facts reveal">
-            <div><dt>Writes</dt><dd>Romance · Magic · Mystery</dd></div>
-            <div><dt>Home, in fiction</dt><dd>Vince, Wisconsin</dd></div>
-            <div><dt>On the desk</dt><dd><em>Framed by Fate</em>, Draft 2</dd></div>
-          </dl>
-
-          <p class="signature reveal" aria-label="xo, Jeniffer"><span class="ink-write" data-wobble>xo, Jeniffer</span></p>
         </div>
       </div>
     </section>
+    <!-- ABOUT:END -->
 
     <!-- ============ THE WORLD ============ -->
     <section class="section world" id="vince" aria-labelledby="world-title" data-sky="dusk">

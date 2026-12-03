@@ -386,3 +386,94 @@ html.lenis { scroll-behavior: auto !important; } /* styles.css asks for smooth; 
 .js.perf-lite:not(.reduce-motion) .dive-word,
 .js.perf-lite:not(.reduce-motion) .era { will-change: transform, opacity; }
 .perf-lite .dive-puff, .perf-lite .dive-halo { display: none; }
+
+
+/* ==========================================================================
+   5. The bio scene (#about): pinned close-up → pull back → one line per scroll step
+   ========================================================================== */
+.about-vignette { display: none; }
+
+@media (min-height: 520px) {
+  .js:not(.reduce-motion) .about { padding-block: 0; }
+  .js:not(.reduce-motion) .about-scene { position: relative; height: 360svh; }
+  .js:not(.reduce-motion) .about-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    padding-top: calc(var(--header-h) + env(safe-area-inset-top));
+  }
+  .js:not(.reduce-motion) .about-vignette { /* intimate close-up: soft mauve edges that lift as the camera pulls back */
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 66% 60% at 50% 55%,
+      rgba(120, 70, 96, 0) 40%,
+      rgba(120, 70, 96, .16) 68%,
+      rgba(84, 46, 66, .38) 100%);
+    will-change: opacity;
+  }
+  .js:not(.reduce-motion) .about-stage > .about-grid { position: relative; height: 100%; padding-block: 2svh 3svh; }
+  .js:not(.reduce-motion) .about-stage .portrait { will-change: transform; }
+  .js:not(.reduce-motion) .about-stage .arch-outline,
+  .js:not(.reduce-motion) .about-stage .portrait-spark { opacity: 0; }
+
+  /* the copy is a window the camera tilts down; lines leave softly under its top edge */
+  .js:not(.reduce-motion) .about-stage .about-copy {
+    position: relative;
+    align-self: stretch;
+    height: 100%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 36px);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 36px);
+  }
+  .js:not(.reduce-motion) .about-flow { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .js:not(.reduce-motion) .about-scene [data-bio-step]:not(.facts),
+  .js:not(.reduce-motion) .about-scene .facts > div { opacity: 0; }
+  .js:not(.reduce-motion) .about-scene .facts { position: relative; border-top-color: transparent; }
+  .js:not(.reduce-motion) .about-scene .facts::before { /* the hairline draws outward from the center */
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    background: var(--line-2);
+    transform: scaleX(var(--draw, 0));
+  }
+}
+
+/* wide: portrait in its column (the end frame), copy beside it */
+@media (min-height: 520px) and (min-width: 900px) {
+  .js:not(.reduce-motion) .about-stage .about-grid { align-items: center; }
+  .js:not(.reduce-motion) .about-stage .portrait { width: min(100%, 460px, 50svh); max-width: none; }
+}
+
+/* narrow: portrait laid out big and centered (the opening frame); it ends small in the top third */
+@media (min-height: 520px) and (max-width: 899px) {
+  .js:not(.reduce-motion) .about-stage { --thumb: 21svh; }
+  .js:not(.reduce-motion) .about-stage .about-grid { display: block; }
+  .js:not(.reduce-motion) .about-stage .portrait { /* centered by margins (no translate), so its layout box is its real box */
+    --pw: min(74vw, 44svh, 380px);
+    position: absolute;
+    inset: 0;
+    width: var(--pw);
+    height: calc(var(--pw) * 1.25);
+    max-width: none;
+    margin: auto;
+  }
+  .js:not(.reduce-motion) .about-stage .about-copy {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    top: calc(2svh + var(--thumb) + 2.6svh);
+    bottom: 2svh;
+    height: auto;
+    max-width: 560px;
+    margin-inline: auto;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 56px);
+  }
+}
