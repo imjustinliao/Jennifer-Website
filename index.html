@@ -8,11 +8,35 @@
   <meta name="theme-color" content="#C9B8D6" />
   <meta name="color-scheme" content="light" />
 
+  <!-- Link previews (iMessage, WhatsApp, Discord, Slack, X, Facebook, LinkedIn, Telegram).
+       Preview bots don't run JavaScript, so these URLs must be absolute. The site address is
+       written only in this block: https://imjustinliao.github.io/Jennifer-Website/
+       Moving to a custom domain? Find-and-replace that address here.
+       The card and video come from tools/share-card/. Apps cache previews by URL, so bump ?v= after changing them. -->
+  <link rel="canonical" href="https://imjustinliao.github.io/Jennifer-Website/" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Jeniffer Arvayo" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://imjustinliao.github.io/Jennifer-Website/" />
   <meta property="og:title" content="Jeniffer Arvayo · Romance, Magic &amp; Mystery" />
   <meta property="og:description" content="Welcome to Vince. Romance with a little magic and a little mystery." />
-  <meta property="og:image" content="assets/img/og.jpg" />
+  <meta property="og:image" content="https://imjustinliao.github.io/Jennifer-Website/assets/share/card.jpg?v=1" />
+  <meta property="og:image:secure_url" content="https://imjustinliao.github.io/Jennifer-Website/assets/share/card.jpg?v=1" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Jeniffer Arvayo's portrait in an arched window on a lavender-to-peach sky with a crescent moon and sparkles, beside her name, Welcome to Vince, and Romance, Magic, Mystery." />
+  <!-- iMessage downloads this MP4 and plays it in the bubble. Discord shows the image instead
+       unless og:type is video.*, which we skip on purpose; the other apps use the image. -->
+  <meta property="og:video" content="https://imjustinliao.github.io/Jennifer-Website/assets/share/card.mp4?v=1" />
+  <meta property="og:video:secure_url" content="https://imjustinliao.github.io/Jennifer-Website/assets/share/card.mp4?v=1" />
+  <meta property="og:video:type" content="video/mp4" />
+  <meta property="og:video:width" content="1200" />
+  <meta property="og:video:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image:alt" content="Jeniffer Arvayo's portrait in an arched window on a lavender-to-peach sky with a crescent moon and sparkles, beside her name, Welcome to Vince, and Romance, Magic, Mystery." />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
 
   <script>
     /* Runs before paint: feature flags + first-visit intro (with a safety net). */

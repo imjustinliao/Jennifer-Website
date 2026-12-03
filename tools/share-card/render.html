@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Share card renderer</title>
+  <meta name="robots" content="noindex" />
+  <script>
+    /* dev.py injects a live-reload client. A reload in the middle of a render would cut the
+       frame sequence short, so this page opts out (reload it by hand after edits). */
+    window.EventSource = class { constructor() {} close() {} };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Special+Elite&display=swap" />
+  <style>
+    body { margin: 0; padding: 24px; background: #2E2226; color: #FBF6F3; font: 14px/1.5 system-ui, sans-serif; }
+    canvas { display: block; max-width: 100%; height: auto; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+    p { opacity: .7; }
+  </style>
+</head>
+<body>
+  <canvas id="card" width="1200" height="630"></canvas>
+  <p id="status">Loading fonts and portrait…</p>
+  <script>
+/* Share card renderer: draws the 1200×630 link-preview card for any time t (seconds).
+
+   Every moving thing is a periodic function of the loop phase θ = 2π·t/LOOP, so the frame at
+   t = LOOP is identical to the frame at t = 0 and the video loops without a seam.
+
+   Open http://localhost:5173/tools/share-card/render.html and drive it from the console:
+     await SC.ready
+     SC.draw(1.25)                      // preview any moment
+     await SC.renderFrames({ port })    // POST every video frame to receive.py
+     await SC.saveStill('card.png')     // the still card (t = 0)
+     await SC.saveIcons()               // apple-touch-icon (180) + favicon (32)
+   See README.md in this folder for the whole recipe. */
+(() => {
+  'use strict';
+
+  const W = 1200, H = 630;
+  const LOOP = 5;        // seconds; every motion below repeats an exact number of times per loop
+  const FPS = 30;
+  const TAU = Math.PI * 2;
+  const params = new URLSearchParams(location.search);
+
+  const C = { // site tokens (assets/css/styles.css)
+    ink: '#2E2226', ink2: '#5C4950', ink3: '#87727A',
+    rosewood: '#9A4652', rose: '#D8ADAA', mauve: '#A894B6', lilac: '#CBBCD8'
+  };
+
+  /* ---------- layout (card pixels). The arch and name sit inside the centered 630×630
+     square (x 285–915) so apps that crop to a square still show them. ---------- */
+  const SAFE = { x: 285, w: 630 };
+  const ARCH = { x: 298, y: 104, w: 264, h: 330 };       // 4:5 like the portrait
+  const TEXT_X = 594;
+  const NAME = { px: 120, y1: 300, y2: 400, indent: 22 };
+  const GENRES = { y: 508, px: 25 };
+  const MOON = { x: 1064, y: 132, r: 34 };
+
+  /* ---------- helpers ---------- */
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const seeded = (seed) => () => { // mulberry32, same as sky.js
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // img.decode() can stall while the page is in a hidden pane, so wait for onload instead
+  const loadImage = (src) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`could not load ${src}`));
+    img.src = src;
+  });
+  const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const SPARK = new Path2D('M12 0C12.9 8.6 15.4 11.1 24 12 15.4 12.9 12.9 15.4 12 24 11.1 15.4 8.6 12.9 0 12 8.6 11.1 11.1 8.6 12 0Z'); // #i-sparkle
+
+  function ellipseGlow(g, cx, cy, rx, ry, color) { // CSS radial-gradient(rx ry at cx cy, color, transparent)
+    g.save();
+    g.translate(cx, cy);
+    g.scale(1, ry / rx);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+    gr.addColorStop(0, color);
+    gr.addColorStop(1, color.replace(/,[\d.]+\)$/, ',0)'));
+    g.fillStyle = gr;
+    const k = ry / rx;
+    g.fillRect(-cx, -cy / k, W, H / k); // the whole card, in the squashed space
+    g.restore();
+  }
+
+  /* ---------- static layers, painted once ---------- */
+  function paintSky() { // the "dawn" sky from sky.css, plus a whisper of grain so gradients never band
+    const c = canvas(W, H), g = c.getContext('2d');
+    const lg = g.createLinearGradient(0, 0, 0, H);
+    [[0, '#C3B2DA'], [0.14, '#D3C0E0'], [0.32, '#E3C8DE'], [0.5, '#F0D0D9'], [0.7, '#F7DAD4'], [0.86, '#FAE2D8'], [1, '#FCEAE1']]
+      .forEach(([o, col]) => lg.addColorStop(o, col));
+    g.fillStyle = lg;
+    g.fillRect(0, 0, W, H);
+    ellipseGlow(g, 0.5 * W, 1.04 * H, 0.72 * W, 0.42 * H, 'rgba(255,222,200,.8)');
+    ellipseGlow(g, 0.04 * W, 0.02 * H, 0.46 * W, 0.4 * H, 'rgba(176,156,220,.45)');
+    ellipseGlow(g, 0.96 * W, 0.12 * H, 0.42 * W, 0.42 * H, 'rgba(236,184,214,.5)');
+    // grain: deterministic, ±2 levels
+    const img = g.getImageData(0, 0, W, H), d = img.data, R = seeded(7);
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (R() + R() - 1) * 2.2;
+      d[i] += n; d[i + 1] += n; d[i + 2] += n;
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  const TINT = ['rgba(255,251,248,.55)', 'rgba(214,186,224,.72)']; // dawn cloud shading (sky.js)
+  function paintCloud(kind, seed, width) { // the same soft cloud recipe as sky.js
+    const aspect = kind === 'puff' ? 2.1 : 4.6;
+    const cw = Math.round(width), ch = Math.round(cw / aspect);
+    const c = canvas(cw, ch), g = c.getContext('2d');
+    const R = seeded(seed * 9973);
+    const blob = (x, y, r, a, sx = 1) => {
+      g.save(); g.translate(x, y); g.scale(sx, 1);
+      const grd = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      grd.addColorStop(0, `rgba(255,255,255,${a})`);
+      grd.addColorStop(0.5, `rgba(255,255,255,${a * 0.6})`);
+      grd.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grd; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.restore();
+    };
+    if (kind === 'puff') {
+      const n = 18;
+      for (let i = 0; i < n; i++) {
+        const u = (i + 0.5 + (R() - 0.5) * 0.8) / n;
+        const hump = Math.sin(Math.PI * u);
+        const r = ch * (0.14 + 0.26 * hump * (0.6 + 0.4 * R()));
+        blob(cw * (0.1 + 0.8 * u), ch * 0.74 - r * (0.3 + 0.55 * R()) * hump, r, 0.5 + 0.4 * R());
+      }
+      for (let i = 0; i < 4; i++) blob(cw * (0.25 + 0.5 * R()), ch * 0.76, ch * 0.2, 0.35, 2.6);
+    } else {
+      const n = 12;
+      for (let i = 0; i < n; i++) {
+        const u = i / (n - 1);
+        const x = cw * (0.12 + 0.76 * u + (R() - 0.5) * 0.05);
+        const y = ch * (0.5 + Math.sin(u * Math.PI * 1.4 + seed) * 0.12 + (R() - 0.5) * 0.14);
+        blob(x, y, ch * (0.2 + 0.16 * R()), 0.38 + 0.32 * R(), 2.2 + 1.8 * R());
+      }
+    }
+    g.globalCompositeOperation = 'source-atop';
+    const sh = g.createLinearGradient(0, 0, 0, ch);
+    sh.addColorStop(0, TINT[0]); sh.addColorStop(0.42, 'rgba(255,255,255,0)'); sh.addColorStop(1, TINT[1]);
+    g.fillStyle = sh; g.fillRect(0, 0, cw, ch);
+    g.globalCompositeOperation = 'destination-in';
+    const fx = g.createLinearGradient(0, 0, cw, 0);
+    fx.addColorStop(0, 'rgba(0,0,0,0)'); fx.addColorStop(0.14, '#000'); fx.addColorStop(0.86, '#000'); fx.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = fx; g.fillRect(0, 0, cw, ch);
+    const fy = g.createLinearGradient(0, 0, 0, ch);
+    fy.addColorStop(0, 'rgba(0,0,0,0)'); fy.addColorStop(0.1, '#000'); fy.addColorStop(0.8, '#000'); fy.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = fy; g.fillRect(0, 0, cw, ch);
+    return c;
+  }
+
+  /* [kind, x, y, width, opacity, sway px, phase, seed, front?]. Sway is a sine with the loop's
+     period, so clouds drift a little and come back to the same spot. */
+  const CLOUDS = [
+    ['streak', 120, 4, 440, 0.32, 14, 0.1, 21, false],
+    ['puff', -70, 150, 380, 0.62, 12, 1.3, 31, false],
+    ['puff', 925, 205, 360, 0.6, 12, 4.1, 12, false],
+    ['puff', -150, 392, 580, 0.96, 16, 3.0, 13, true],
+    ['puff', 236, 446, 500, 0.92, 13, 0.7, 33, true],
+    ['puff', 600, 440, 540, 0.92, 14, 2.2, 14, true],
+    ['puff', 880, 386, 540, 0.96, 16, 5.0, 11, true]
+  ];
+
+  function arcPath(g, x, y, w, h) { // border-radius: 50% 50% 3px 3px / 40% 40% 3px 3px
+    const ry = h * 0.4, r = 3;
+    g.beginPath();
+    g.moveTo(x, y + ry);
+    g.ellipse(x + w / 2, y + ry, w / 2, ry, 0, Math.PI, TAU);
+    g.lineTo(x + w, y + h - r);
+    g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h);
+    g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.closePath();
+  }
+
+  function paintArch(photo) { // portrait in its arched window, with the offset rosewood outline
+    const { x, y, w, h } = ARCH;
+    const c = canvas(W, H), g = c.getContext('2d');
+    g.save();
+    g.strokeStyle = 'rgba(154,70,82,.5)';
+    g.lineWidth = 1.6;
+    arcPath(g, x + 16, y - 16, w, h);
+    g.stroke();
+    g.restore();
+    g.save();
+    g.shadowColor = 'rgba(80,40,50,.24)';
+    g.shadowBlur = 34;
+    g.shadowOffsetY = 14;
+    arcPath(g, x, y, w, h);
+    g.fillStyle = '#DCD8D9';
+    g.fill();
+    g.restore();
+    g.save();
+    arcPath(g, x, y, w, h);
+    g.clip();
+    g.drawImage(photo, x, y, w, h);
+    g.globalCompositeOperation = 'multiply'; // warm the grey studio backdrop toward blush (.arch::after)
+    g.globalAlpha = 0.56;
+    const tg = g.createLinearGradient(0, y, 0, y + h);
+    tg.addColorStop(0, '#F2C9CC'); tg.addColorStop(0.6, '#EED3CB'); tg.addColorStop(1, '#E9C9C2');
+    g.fillStyle = tg;
+    g.fillRect(x, y, w, h);
+    g.restore();
+    return c;
+  }
+
+  function tracked(g, text, x, y, px, trackEm, align = 'left') { // tracked caps, laid out by hand
+    const sp = px * trackEm, chars = [...text];
+    const ws = chars.map((ch) => g.measureText(ch).width);
+    const total = ws.reduce((a, b) => a + b, 0) + sp * (chars.length - 1);
+    let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+    chars.forEach((ch, i) => { g.fillText(ch, cx, y); cx += ws[i] + sp; });
+    return total;
+  }
+
+  function spark(g, x, y, size, color, rot = 0, alpha = 1) {
+    g.save();
+    g.globalAlpha = alpha;
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(size / 24, size / 24);
+    g.translate(-12, -12);
+    g.fillStyle = color;
+    g.fill(SPARK);
+    g.restore();
+  }
+
+  function paintText() { // name + kicker + genres; the name is a separate layer so it can shimmer
+    const name = canvas(W, H), n = name.getContext('2d');
+    n.fillStyle = C.ink;
+    n.textBaseline = 'alphabetic';
+    n.font = `700 ${NAME.px}px Caveat`;
+    n.fillText('Jeniffer', TEXT_X - 4, NAME.y1);
+    n.fillText('Arvayo', TEXT_X + NAME.indent, NAME.y2);
+
+    const rest = canvas(W, H), g = rest.getContext('2d');
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = C.rosewood;
+    g.font = '400 20px "Special Elite"';
+    tracked(g, 'WELCOME TO VINCE', TEXT_X + 2, NAME.y1 - 112, 20, 0.3);
+    // genres: three words with small sparkles between them, centred under the whole group
+    const px = GENRES.px, tr = 0.24, gap = 40, words = ['ROMANCE', 'MAGIC', 'MYSTERY'];
+    g.font = `400 ${px}px "Special Elite"`;
+    g.fillStyle = C.ink2;
+    const widths = words.map((w) => [...w].reduce((a, ch) => a + g.measureText(ch).width, 0) + px * tr * (w.length - 1));
+    const total = widths.reduce((a, b) => a + b, 0) + gap * (words.length - 1);
+    let x = SAFE.x + SAFE.w / 2 - total / 2;
+    words.forEach((w, i) => {
+      tracked(g, w, x, GENRES.y, px, tr);
+      x += widths[i];
+      if (i < words.length - 1) { spark(g, x + gap / 2, GENRES.y - px * 0.36, 14, C.rosewood); x += gap; }
+    });
+    return { name, rest, genresWidth: total };
+  }
+
+  /* ---------- moving parts: functions of the loop phase θ ---------- */
+  function moon(g, th) {
+    const { x, y, r } = MOON;
+    const breathe = 0.5 - 0.5 * Math.cos(th);       // 0..1..0 once per loop
+    const G = r * (5.2 + 0.7 * breathe);
+    const rg = g.createRadialGradient(x, y, 0, x, y, G);
+    const a = 0.62 + 0.22 * breathe;
+    rg.addColorStop(0, `rgba(255,250,246,${a})`);
+    rg.addColorStop(0.2, `rgba(255,240,240,${a * 0.6})`);
+    rg.addColorStop(0.45, `rgba(255,228,236,${a * 0.2})`);
+    rg.addColorStop(1, 'rgba(255,228,236,0)');
+    g.fillStyle = rg;
+    g.fillRect(x - G, y - G, G * 2, G * 2);
+    g.fillStyle = 'rgba(255,246,244,.16)'; // earthshine
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    const lit = canvas(r * 2 + 4, r * 2 + 4), h = lit.getContext('2d'), c = r + 2;
+    const lg = h.createLinearGradient(c - r, c + r, c + r * 0.4, c - r * 0.4);
+    lg.addColorStop(0, '#FFFFFF'); lg.addColorStop(1, '#FCEDEA');
+    h.fillStyle = lg;
+    h.beginPath(); h.arc(c, c, r, 0, TAU); h.fill();
+    h.globalCompositeOperation = 'destination-out';
+    h.beginPath(); h.arc(c + r * 0.36, c - r * 0.3, r * 0.96, 0, TAU); h.fill();
+    g.drawImage(lit, x - c, y - c);
+  }
+
+  let sprite = null; // the white glowing sparkle from sky.js
+  function skySprite() {
+    const s = 128, r = s / 2, arm = r * 0.78, k = arm * 0.15;
+    const c = canvas(s, s), g = c.getContext('2d');
+    const gr = g.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, 'rgba(255,252,248,.55)'); gr.addColorStop(0.32, 'rgba(255,252,248,.14)'); gr.addColorStop(1, 'rgba(255,252,248,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    g.translate(r, r);
+    g.beginPath();
+    g.moveTo(0, -arm);
+    g.quadraticCurveTo(k, -k, arm, 0); g.quadraticCurveTo(k, k, 0, arm);
+    g.quadraticCurveTo(-k, k, -arm, 0); g.quadraticCurveTo(-k, -k, 0, -arm);
+    g.closePath();
+    g.fillStyle = '#FFFCF8'; g.fill();
+    return c;
+  }
+
+  /* [x, y, size, color | 'sky', cycles per loop, phase] */
+  const SPARKS = [
+    [590, 110, 32, C.rosewood, 1, 3.0],     // the portrait sparkles from the About section
+    [620, 146, 16, C.mauve, 2, 2.4],
+    [280, 402, 22, C.rose, 1, 2.0],
+    [150, 110, 38, 'sky', 1, 1.1],          // white sky sparkles, out in the wings
+    [222, 236, 22, 'sky', 2, 4.0],
+    [70, 330, 28, 'sky', 1, 2.6],
+    [206, 396, 16, 'sky', 2, 5.2],
+    [948, 86, 24, 'sky', 2, 0.6],
+    [1160, 250, 32, 'sky', 1, 4.6],
+    [990, 316, 20, 'sky', 2, 2.9],
+    [1140, 404, 34, 'sky', 1, 5.5],
+    [934, 176, 14, 'sky', 2, 3.7],
+    [430, 46, 22, 'sky', 1, 3.0],
+    [770, 58, 18, 'sky', 2, 1.4]
+  ];
+  let dots = [];
+  function seedDots() {
+    const R = seeded(99);
+    dots = [];
+    for (let i = 0; i < 26; i++) {
+      const x = R() * W, y = Math.pow(R(), 1.3) * H * 0.62;
+      const inArch = x > ARCH.x - 30 && x < ARCH.x + ARCH.w + 30 && y > ARCH.y - 30;
+      const inText = x > TEXT_X - 20 && x < 960 && y > 150 && y < 500;
+      if (inArch || inText) continue;
+      dots.push([x, y, 2 + R() * 3.2, 1 + Math.floor(R() * 2), R() * TAU]);
+    }
+  }
+
+  function sparkles(g, th) {
+    for (const [x, y, r, k, ph] of dots) {
+      const s = 0.5 - 0.5 * Math.cos(k * th + ph);
+      g.globalAlpha = 0.25 + 0.75 * s;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r * 2.2);
+      gr.addColorStop(0, 'rgba(255,252,248,1)'); gr.addColorStop(0.3, 'rgba(255,252,248,.5)'); gr.addColorStop(1, 'rgba(255,252,248,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4);
+    }
+    g.globalAlpha = 1;
+    for (const [x, y, size, col, k, ph] of SPARKS) {
+      const s = 0.5 - 0.5 * Math.cos(k * th + ph);    // CSS "twinkle": scale .55→1, rotate 0→45°, fade .35→1
+      const e = s * s * (3 - 2 * s);
+      const sz = size * (0.55 + 0.45 * e), rot = e * Math.PI / 4;
+      if (col === 'sky') {
+        g.save();
+        g.globalAlpha = 0.3 + 0.7 * e;
+        g.translate(x, y); g.rotate(rot);
+        g.drawImage(sprite, -sz, -sz, sz * 2, sz * 2);
+        g.restore();
+      } else {
+        spark(g, x, y, sz, col, rot, 0.35 + 0.65 * e);
+      }
+    }
+  }
+
+  function shimmer(g, layer, t) { // a rose-gold glint sweeps across the name once per loop
+    const u = (t % LOOP) / LOOP;
+    const p = smooth(0.18, 0.62, u);
+    if (p <= 0 || p >= 1) return;
+    const x0 = TEXT_X - 200 + p * 600;
+    const tmp = canvas(W, H), h = tmp.getContext('2d');
+    h.drawImage(layer, 0, 0);
+    h.globalCompositeOperation = 'source-atop';
+    const band = h.createLinearGradient(x0 - 90, 180, x0 + 90, 440);
+    band.addColorStop(0.36, 'rgba(238,190,198,0)');
+    band.addColorStop(0.5, 'rgba(246,206,212,.8)');
+    band.addColorStop(0.64, 'rgba(238,190,198,0)');
+    h.fillStyle = band;
+    h.fillRect(0, 0, W, H);
+    g.drawImage(tmp, 0, 0);
+  }
+
+  /* ---------- the frame ---------- */
+  let L = null;
+  function draw(t, g = cardCtx) {
+    const th = TAU * ((t % LOOP) / LOOP);
+    g.clearRect(0, 0, W, H);
+    g.drawImage(L.sky, 0, 0);
+    moon(g, th);
+    const cloud = (front) => L.clouds.forEach(({ art, x, y, o, sway, ph, isFront }) => {
+      if (isFront !== front) return;
+      g.globalAlpha = o;
+      g.drawImage(art, x + sway * Math.sin(th + ph), y + 3 * Math.sin(th * 1 + ph * 1.7));
+      g.globalAlpha = 1;
+    });
+    cloud(false);
+    sparkles(g, th);
+    g.drawImage(L.arch, 0, 0);
+    cloud(true);
+    g.drawImage(L.text.rest, 0, 0);
+    g.drawImage(L.text.name, 0, 0);
+    shimmer(g, L.text.name, t);
+  }
+
+  /* ---------- icons, from assets/img/favicon.svg ---------- */
+  const MOON_PATH = new Path2D('M44 38.5A15 15 0 1 1 27.6 18.6 11.7 11.7 0 0 0 44 38.5Z');
+  const SPARK_PATH = new Path2D('M46 14c.5 3.3 1.5 4.3 4.8 4.8-3.3.5-4.3 1.5-4.8 4.8-.5-3.3-1.5-4.3-4.8-4.8 3.3-.5 4.3-1.5 4.8-4.8Z');
+  function touchIcon(size = 180) { // full-bleed square (iOS rounds the corners itself; no transparency)
+    const c = canvas(size, size), g = c.getContext('2d');
+    const lg = g.createLinearGradient(0, 0, 0, size);
+    lg.addColorStop(0, '#C9B8D6'); lg.addColorStop(1, '#F0CFC8');
+    g.fillStyle = lg; g.fillRect(0, 0, size, size);
+    const s = size / 64;
+    const gl = g.createRadialGradient(34 * s, 34 * s, 0, 34 * s, 34 * s, 26 * s); // soft moon glow
+    gl.addColorStop(0, 'rgba(255,248,244,.55)'); gl.addColorStop(1, 'rgba(255,248,244,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, size, size);
+    g.scale(s, s);
+    g.fillStyle = '#FFF8F4'; g.fill(MOON_PATH);
+    g.fillStyle = '#9A4652'; g.fill(SPARK_PATH);
+    return c;
+  }
+  async function favicon(size = 32) { // the SVG itself, rasterised by the browser at the target size
+    const img = await loadImage('../../assets/img/favicon.svg');
+    const c = canvas(size, size);
+    c.getContext('2d').drawImage(img, 0, 0, size, size);
+    return c;
+  }
+
+  /* ---------- saving (POST to receive.py) ---------- */
+  // toDataURL is synchronous; toBlob's callback gets throttled to about 1/s in a hidden pane
+  const toPNG = (c) => {
+    const bin = atob(c.toDataURL('image/png').split(',')[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: 'image/png' });
+  };
+  async function post(c, name, port) {
+    const r = await fetch(`http://127.0.0.1:${port}/save?name=${encodeURIComponent(name)}`, {
+      method: 'POST', headers: { 'Content-Type': 'image/png' }, body: toPNG(c)
+    });
+    if (!r.ok) throw new Error(`${name}: ${r.status} ${await r.text()}`);
+    return name;
+  }
+  const off = canvas(W, H), offCtx = off.getContext('2d');
+
+  const cardCanvas = document.getElementById('card');
+  const cardCtx = cardCanvas.getContext('2d');
+  const status = document.getElementById('status');
+
+  async function init() {
+    await Promise.all([
+      document.fonts.load('700 132px Caveat'),
+      document.fonts.load('400 22px "Special Elite"')
+    ]);
+    await document.fonts.ready;
+    const photo = await loadImage('../../assets/img/jeniffer-820.jpg');
+    sprite = skySprite();
+    seedDots();
+    L = {
+      sky: paintSky(),
+      arch: paintArch(photo),
+      text: paintText(),
+      clouds: CLOUDS.map(([kind, x, y, w, o, sway, ph, seed, isFront]) => ({ art: paintCloud(kind, seed, w), x, y, o, sway, ph, isFront }))
+    };
+    const fonts = {
+      caveat: document.fonts.check('700 132px Caveat'),
+      specialElite: document.fonts.check('400 22px "Special Elite"')
+    };
+    const t = parseFloat(params.get('t') || '0');
+    draw(Number.isFinite(t) ? t : 0);
+    status.textContent = `Ready. Fonts: Caveat ${fonts.caveat ? 'ok' : 'MISSING'}, Special Elite ${fonts.specialElite ? 'ok' : 'MISSING'}. Loop ${LOOP}s at ${FPS}fps.`;
+    return fonts;
+  }
+
+  const ready = init();
+  window.SC = {
+    ready, W, H, LOOP, FPS,
+    draw: (t) => draw(t),
+    /* every video frame, t = i / fps for i in [0, fps·LOOP): frame N would equal frame 0 */
+    async renderFrames({ port = 5179, fps = FPS, from = 0, to } = {}) {
+      await ready;
+      const n = Math.round(fps * LOOP);
+      const end = Math.min(n, to ?? n);
+      for (let i = from; i < end; i++) {
+        draw(i / fps, offCtx);
+        await post(off, `frame-${String(i).padStart(4, '0')}.png`, port);
+      }
+      draw(0);
+      return { frames: end - from, total: n };
+    },
+    async saveFrameAt(t, name, port = 5179) { await ready; draw(t, offCtx); return post(off, name, port); },
+    async saveStill(name = 'card.png', port = 5179) { await ready; draw(0, offCtx); return post(off, name, port); },
+    async saveIcons(port = 5179) {
+      await ready;
+      return Promise.all([
+        post(touchIcon(180), 'apple-touch-icon.png', port),
+        post(await favicon(32), 'favicon-32.png', port)
+      ]);
+    }
+  };
+})();
+  </script>
+</body>
+</html>
