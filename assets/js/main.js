@@ -78,7 +78,7 @@
         'Vince, Wisconsin, 1994. Cozy on the surface, something old and a little bit magical underneath.',
         'A romance about small towns, second chances, and found family, with a mystery somebody tried very hard to forget.'
       ],
-      facts: [['Set in', 'Vince, 1994'], ['Genre', 'Romance · Magic · Mystery'], ['Status', 'Draft 2']],
+      facts: [['Set in', 'Vince, 1994'], ['Genre', 'Romance\u00A0· Magic\u00A0· Mystery'], ['Status', 'Draft 2']],
       actions: [{ label: 'Get Notified', href: '#letters', primary: true }]
     },
     vince: {
@@ -169,15 +169,25 @@
   /* In-page links go through JA.scrollTo so Lenis and the camera stay in sync */
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
-    if (!a || a.closest('[data-menu]') || a.hasAttribute('data-subscribe-open') || e.defaultPrevented) return;
+    if (!a || a.closest('[data-menu]') || a.hasAttribute('data-subscribe-open') || a.classList.contains('skip-link') || e.defaultPrevented) return;
     const href = a.getAttribute('href');
     if (href.length < 2 || !$(href)) return;
     e.preventDefault();
-    JA.scrollTo(href);
+    if (menuOpen) setMenu(false, { returnFocus: false });
+    requestAnimationFrame(() => JA.scrollTo(href));
   });
+
+  /* Close a dialog from its backdrop only for a clean single click that both started and ended there
+     (a double-click on the opener, or a text drag released outside the card, must not close it). */
+  const closeOnBackdrop = (d, close) => {
+    let downOnBackdrop = false;
+    d.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === d; });
+    d.addEventListener('click', (e) => { if (e.target === d && downOnBackdrop && e.detail < 2) close(); });
+  };
 
   /* ---------- Book dialog ---------- */
   const dialog = $('[data-book-dialog]');
+  let bookClosing = false;
   const dlg = {
     box: $('.dlg', dialog),
     cover: $('[data-dlg-cover]', dialog),
@@ -229,18 +239,23 @@
       return link;
     }));
 
+    bookClosing = false;
     if (!dialog.open) {
       dialog.showModal();
       JA.lockScroll(true);
     }
     dlg.box.scrollTop = 0;
-    requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.add('is-open')));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (dialog.open && !bookClosing) dialog.classList.add('is-open');
+    }));
   };
 
   JA.closeBook = function closeBook(after) {
-    if (!dialog.open) return;
+    if (!dialog.open || bookClosing) return;
+    bookClosing = true;
     dialog.classList.remove('is-open');
     const finish = () => {
+      bookClosing = false;
       dialog.close();
       JA.lockScroll(false);
       dispatchEvent(new Event('ja:book-close'));
@@ -256,7 +271,7 @@
   });
   $('[data-dialog-close]', dialog).addEventListener('click', () => JA.closeBook());
   dialog.addEventListener('cancel', (e) => { e.preventDefault(); JA.closeBook(); });
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) JA.closeBook(); });
+  closeOnBackdrop(dialog, () => JA.closeBook());
 
   /* ---------- Newsletter ----------
      Mock: validates, then hands off to beehiiv's sign-up page to confirm.
@@ -294,29 +309,34 @@
   /* ---------- Subscribe popup (the letter, centered over a textured veil) ---------- */
   const subDialog = $('[data-sub-dialog]');
   let subTimer;
+  let subClosing = false;
   JA.openSubscribe = function openSubscribe() {
     if (!subDialog) return JA.scrollTo('#letters');
+    if (menuOpen) setMenu(false, { returnFocus: false });
     clearTimeout(subTimer);
+    subClosing = false;
     if (!subDialog.open) {
       subDialog.showModal();
       JA.lockScroll(true);
     }
     requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!subDialog.open || subClosing) return;
       subDialog.classList.add('is-open');
       if (JA.finePointer.matches) $('input[type="email"]', subDialog)?.focus({ preventScroll: true });
     }));
   };
   JA.closeSubscribe = function closeSubscribe() {
-    if (!subDialog || !subDialog.open) return;
+    if (!subDialog || !subDialog.open || subClosing) return;
+    subClosing = true;
     subDialog.classList.remove('is-open');
-    const finish = () => { subDialog.close(); JA.lockScroll(false); };
+    const finish = () => { subClosing = false; subDialog.close(); JA.lockScroll(false); };
     if (JA.reduceMotion()) finish();
     else subTimer = setTimeout(finish, 420);
   };
   if (subDialog) {
     $('[data-sub-close]', subDialog).addEventListener('click', () => JA.closeSubscribe());
     subDialog.addEventListener('cancel', (e) => { e.preventDefault(); JA.closeSubscribe(); });
-    subDialog.addEventListener('click', (e) => { if (e.target === subDialog) JA.closeSubscribe(); });
+    closeOnBackdrop(subDialog, () => JA.closeSubscribe());
   }
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[data-subscribe-open]');

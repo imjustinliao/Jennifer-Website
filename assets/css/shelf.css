@@ -772,3 +772,8 @@
 .reduce-motion .dlg-shadow,
 .reduce-motion .book-scene--dlg .book-3d { animation: none !important; }
 .reduce-motion .shelf { scroll-behavior: auto; }
+
+/* QA: on short landscape phones the 3D books must fit inside the visible height */
+@media (max-height: 500px) {
+  .book-scene { --bw: min(64cqi, 248px, calc((100svh - 120px) / 1.5)); }
+}

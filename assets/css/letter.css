@@ -139,12 +139,8 @@ html:not(.lf-none) .letters .container .letter::after {
     inset 0 0 0 1px rgba(40, 10, 18, .4),
     0 2px 4px rgba(50, 20, 26, .22),
     0 40px 80px -30px rgba(40, 14, 24, .7);
-  opacity: 0;
-  transform: scale(.985);
-  transition: opacity .4s var(--ease-out), transform .7s var(--ease-out);
   pointer-events: none;
 }
-.sub-dialog.is-open::before { opacity: 1; transform: none; }
 html:not(.lf-none) .sub-dialog .sub-card.letter {
   background: var(--lf-parchment);
   box-shadow: none;
@@ -153,7 +149,6 @@ html:not(.lf-none) .sub-dialog .sub-card.letter {
 }
 html:not(.lf-none) .sub-dialog .sub-card.letter::before,
 html:not(.lf-none) .sub-dialog .sub-card.letter::after { content: none; }
-.reduce-motion .sub-dialog::before { transition: opacity .3s ease; transform: none; }
 
 /* ---------- Folded envelope: aged paper flaps ---------- */
 .letter.lf-folded { perspective: var(--lf-persp, 1800px); }
@@ -400,3 +395,6 @@ html.perf-lite:not(.lf-none) .sub-dialog .sub-card.letter,
 .reduce-motion .letter.lf .letter-seal,
 .reduce-motion .lf-shimmer i { animation: none !important; }
 .reduce-motion .lf-shimmer { display: none; }
+
+/* seal-crack sparkles are hosted inside the letter so they scroll with it */
+.letter > .lf-burst { position: absolute; z-index: 7; }

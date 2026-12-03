@@ -419,6 +419,9 @@
       const v = L.kind === 'kicker' ? smooth(a, a + 0.08, q) : smooth(a, b, q);
       const dim = L.kind === 'kicker' ? 0.2 * stepIn(3, q) : L.kind === 'sig' ? 0 : 0.42 * dimAfter(L.k);
       paint(L, tf(0, (1 - v) * (L.kind === 'sig' ? 12 : 22), 1), v * (1 - dim * (1 - restore)), v > 0 ? (1 - v) * 8 : 0);
+      /* lines that haven't arrived yet must not catch clicks */
+      const pe = L.op < 0.5 ? 'none' : '';
+      if (L.pe !== pe) { L.pe = pe; L.el.style.pointerEvents = pe; }
     }
 
     /* the facts' hairline draws outward, then the signature writes itself */
@@ -537,7 +540,7 @@
 
   /* keyboard focus inside the pinned bio: jump to the beat that shows the focused line */
   if (bio) bio.addEventListener('focusin', (e) => {
-    if (!active || !B.on) return;
+    if (!active || !B.on || !e.target.matches(':focus-visible')) return;
     const line = e.target.closest('[data-bio-step]');
     if (!line) return;
     const y = Math.round(B.top + (BIO_STEPS[Number(line.dataset.bioStep)][1] + 0.01) * B.len);
@@ -546,8 +549,8 @@
   });
 
   /* keyboard focus landing in a faded hero (Tab, or back-tab from the books) brings the hero back */
-  if (heroL) heroL.el.addEventListener('focusin', () => {
-    if (!active || JA.dive < 0.02) return;
+  if (heroL) heroL.el.addEventListener('focusin', (e) => {
+    if (!active || JA.dive < 0.02 || !e.target.matches(':focus-visible')) return;
     if (lenis) lenis.scrollTo(M.diveTop, { immediate: true, force: true });
     else window.scrollTo(0, M.diveTop);
   });

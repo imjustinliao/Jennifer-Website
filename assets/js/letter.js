@@ -217,7 +217,9 @@
   function measure() {
     const h = letter.offsetHeight;
     fold = h / 2;
-    letter.style.setProperty('--lf-persp', Math.round(Math.max(1400, h * 2.4)) + 'px');
+    /* deeper perspective on narrow or short screens keeps the swinging flaps inside the viewport */
+    const tight = innerWidth < 900 || innerHeight < 560;
+    letter.style.setProperty('--lf-persp', Math.round(Math.max(1400, h * (tight ? 5 : 2.4))) + 'px');
   }
   measure();
 
@@ -249,6 +251,7 @@
     const o = (1 - seg(f, .55, 1)).toFixed(3);
     F.front.style.opacity = o;
     F.back.style.opacity = o;
+    F.flap.style.pointerEvents = f > .55 ? 'none' : '';
     F.shadeF.style.opacity = (.22 * seg(f, 0, .45)).toFixed(3);
     F.shadeB.style.opacity = (.24 * (1 - seg(f, .45, 1))).toFixed(3);
   }
@@ -290,7 +293,8 @@
       burstDone = true;
       const r = seal.getBoundingClientRect();
       if (r.bottom > 0 && r.top < innerHeight) {
-        burst(r.left + r.width / 2, r.top + r.height / 2, { count: 10, spread: 74, min: 6, max: 13, chips: 4, ring: false });
+        const lr = letter.getBoundingClientRect();
+        burst(r.left - lr.left + r.width / 2, r.top - lr.top + r.height / 2, { count: 10, spread: 74, min: 6, max: 13, chips: 4, ring: false, host: letter });
       }
     }
   }

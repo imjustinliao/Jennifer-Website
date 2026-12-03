@@ -366,14 +366,13 @@
     let ctx = null;
     let DPR = 1;
     let enabled = false;
-    let dialogOpen = false;
     let overText = false;
     let dirty = false;
     let last = null;
     let palette = [];
     const parts = [];
 
-    const should = () => finePointer.matches && !reduce() && !lite() && root.dataset.trail !== 'off' && !dialogOpen;
+    const should = () => finePointer.matches && !reduce() && !lite() && root.dataset.trail !== 'off' && !document.querySelector('dialog[open]');
 
     function readPalette() {
       const cs = getComputedStyle(root);
@@ -497,9 +496,8 @@
     });
     root.addEventListener('mouseleave', () => { last = null; });
     addEventListener('resize', resize, { passive: true });
-    /* the book dialog lives in the top layer, above the trail canvas */
-    addEventListener('ja:book-open', () => { dialogOpen = true; sync(); });
-    addEventListener('ja:book-close', () => { dialogOpen = false; sync(); });
+    /* popups live in the top layer, above the trail canvas: pause the trail while one is open */
+    addEventListener('ja:scroll-lock', sync);
     addEventListener('ja:design', () => { if (canvas) readPalette(); sync(); });
     addEventListener('ja:perf', sync);
     if (finePointer.addEventListener) finePointer.addEventListener('change', sync);
